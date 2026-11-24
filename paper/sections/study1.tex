@@ -72,9 +72,12 @@ report more), so the natural experiment supports the primary analysis rather tha
 \subsection{Detection bias}
 \label{sec:s1-bias}
 
-The main threat is that detection depends on the exposure. A player who is crushed and then
-starts winning with an engine makes a sharp break from their own history, which is plausibly what
-an aggregate-based detector picks up; their many recent opponents may also report more. Let
+The main threat is that detection depends on the exposure. Our intuition, which is heuristic and
+not observed (plan \S10), points both ways. A player who is crushed and then starts winning with
+an engine jumps sharply from a low rating, beating much stronger players and climbing quickly. That
+is plausibly what a detector and opponents' reports pick up, so $\Se$ would rise with $A$. But
+low-rated pools may also get less scrutiny, so $\Se$ could fall with $A$; how Lichess prioritises
+review is unverified. Let
 $\Sp = 1$ and $\Se(A) = \Se_0\, r^{A}$. Because flags are rare, \eqref{eq:misclass} gives
 $\theta_{\text{obs}} \approx \theta_{\text{true}} + \log r$. We report $\theta_{\text{true}}$ over a
 grid of $r$, the tipping points $r^{\ast} = e^{\hat\theta}$ and $r^{\ast}_{\text{CI}} = e^{\hat\theta_{\text{lower}}}$,

@@ -33,7 +33,7 @@ The symbols follow plan §0. Only the ones used here are listed.
 | $Z^{(1)}$ | Pairing offset in game 1 when it came from the pool (`Z1_offset_game1_pool`), the §7 instrument |
 | $c$, $k$ | R6 closure sensitivity: the flag rate among closed accounts is $c \cdot \hat p_{\text{open}}(A) \cdot k^{A-\bar A}$ |
 
-The misclassification model behind §10 is $q(x) = \mathrm{Se}(A) \thinspace p(x) + f_p \thinspace (1 - p(x))$. When flags are rare this gives $\theta_{\text{obs}} \approx \theta_{\text{true}} + \log r$.
+The misclassification model behind §10 is $q(x) = \mathrm{Se}(A) \thinspace p(x) + f_p \thinspace (1 - p(x))$. When flags are rare this gives $\theta_{\text{obs}} \approx \theta_{\text{true}} + \log r$. Why $\mathrm{Se}$ might depend on $A$, in either direction, is in plan §10, "Intuition (heuristic, not observed)". It is intuition only, and the evidence is TBD.
 
 ## Files
 
