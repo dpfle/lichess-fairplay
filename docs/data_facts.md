@@ -23,7 +23,7 @@ with [`tools/verify_facts.py`](../tools/verify_facts.py). There were two checks:
 and (b) `POST /api/users` on 3 ids, anonymous. The results are in
 [Live check results](#live-check-results-2026-11-24). A fact marked LIVE was
 seen in that sample. That shows it holds in 2026-10 data, not in every month.
-**Closed-account behaviour (A12) has not been observed live yet.**
+A12 (closed accounts) was confirmed live separately; see [`plan_checks.md`](plan_checks.md).
 
 ## Pinned sources
 
@@ -133,7 +133,7 @@ headers only. (DOC)
 |---|---|---|---|
 | A10 | **Open account:** `id`, `username`, `perfs`, `createdAt` (ms epoch), optional `title`, `flair`, **`tosViolation`** (present only when true), `patron`, `verified`, `profile`, `seenAt`, `playTime`. Each `perfs.<perf>` object has the keys `games`, `rating`, `rd` and `prog`. `perfs.rapid.rd` is the RD now (probably including idle-time growth, which is unverified), so it's available for open accounts only. Using it would select on outcome, the same way `createdAt` would (N2). | SOURCE + DOC + **LIVE** (2 clean open accounts; their key sets match and `tosViolation` was absent) | [`JsonView.scala` L17-L60](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/user/src/main/JsonView.scala#L17-L60); [spec `User.yaml`](https://github.com/lichess-org/api/blob/cd0443c4a3d0237e3656e76c58f446cba1a06ee1/doc/specs/schemas/User.yaml) |
 | A11 | **`tosViolation` = the user's `lame` flag = engine mark OR boost mark.** It is not specific to cheating: boosting and sandbagging marks set it too, and the public API cannot tell the two apart. Alt, troll and other marks don't set it. It is hidden when you query your own account with your own token. | SOURCE | [`user.scala` L305](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/core/src/main/user.scala#L305); `JsonView.scala` L58 |
-| A12 | **Closed (disabled) account: the response is exactly `{id, username, disabled: true}`.** There is no `tosViolation`, `createdAt`, `perfs` or `seenAt`. **So a closed account's ToS status cannot be observed**, and a ToS-marked player who closes their account looks the same as anyone who closed theirs voluntarily. | SOURCE; **LIVE still pending** (no closed id tested) | `JsonView.scala` L23, L68-L72 |
+| A12 | **Closed (disabled) account: the response is exactly `{id, username, disabled: true}`.** There is no `tosViolation`, `createdAt`, `perfs` or `seenAt`. **So a closed account's ToS status cannot be observed**, and a ToS-marked player who closes their account looks the same as anyone who closed theirs voluntarily. | SOURCE + **LIVE**: all 35 closed accounts in a 2025-06 sample returned exactly `{id, username, disabled}`, and none had a `tosViolation` key. Among open accounts the key appeared only when true. Related: `/api/games/user/{id}` returns **404** for closed accounts, so calling it on cohort accounts reveals the outcome. Don't call it. | `JsonView.scala` L23, L68-L72; [`docs/plan_checks.md`](plan_checks.md) (decision 2 and pipeline rule 3) |
 | A13 | Engine and boost marks **do not close the account**. A mod or a self-report sets the mark and the account stays open (and is then shown with `tosViolation`). Closure is a separate action by the user or a mod. The closure code checks marks internally (e.g. to delete newly created teams), but none of that is exposed by the API. | SOURCE | [`ModApi.scala` L48-L87](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/mod/src/main/ModApi.scala#L48-L87); [`AccountTermination.scala` L63-L96](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/api/src/main/AccountTermination.scala#L63-L96) |
 | A14 | **Marks are reversible** (`setEngine(v = false)`) and accounts can be reopened. A status pull is a snapshot, so record the pull timestamp for each id. | SOURCE | `ModApi.scala` L48 |
 | A15 | **There is no ban, mark or closure date** anywhere in the users API. | SOURCE + DOC | `JsonView.scala`; `User.yaml` |
@@ -245,8 +245,6 @@ What to look for:
 
 ## Still unverified (to-do)
 
-- **A12: closed-account response.** Run `verify_facts.py api --ids <a closed id>`
-  with any account you know is closed. Any account you know is closed will do.
 - D7: exact compressed size (the ≈ 31 GB figure is an extrapolation).
 - D14, A17: how deleted accounts look in dumps and in the API.
 - A9: whether a 429 carries `Retry-After`.
