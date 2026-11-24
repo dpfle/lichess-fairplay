@@ -12,6 +12,76 @@
 
 ---
 
+## 0. Notation
+
+Look up any symbol here first. The definitions aim to make the equations readable, not to be fully rigorous; the section named in the last column has the details. Subscript $i$ indexes accounts and $j$ indexes an account's counted games (§3.2) in time order.
+
+**Indices, windows and sizes**
+
+| Symbol | Meaning | Where |
+|---|---|---|
+| $i$, $j$ | Account; the $j$-th counted rated rapid game of an account | §3.2 |
+| $K$ | Length of the "early" window: the first $K$ counted games (primary $K=10$) | §4 |
+| $N$ | Minimum number of counted games for inclusion; settled rating is read at game $N$ (primary $N=20$) | §3.4, §5 |
+| $M$ | Cohort month (2025-03, 2025-04 or 2025-05) | §3.3 |
+| $T$ | Date of the outcome pull from the users API | §1, §6 |
+| $n$ | Number of eligible accounts | §8.5 |
+
+**Game-level quantities (from PGN headers)**
+
+| Symbol | Meaning | Where |
+|---|---|---|
+| $R_{ij}$, $R^{o}_{ij}$ | Pre-game rating of the account, and of its opponent, in game $j$ | §4 |
+| $O_{ij}$ | Score of the account in game $j$: 1 win, 1/2 draw, 0 loss | §4 |
+| $E_{ij}$ | Elo-logistic expected score from the two pre-game ratings | §4 |
+
+**Account-level variables**
+
+| Symbol | Meaning | Where |
+|---|---|---|
+| $A_i$ | **Exposure: early adversity** = points dropped in the first $K$ games, $\sum_{j \le K} (1 - O_{ij})$. One unit is one extra loss | §4 |
+| $A^{(a)}, A^{(b)}, A^{(c)}, A^{(s)}$ | Secondary adversity measures: expected minus actual score; number of losses; mean opponent rating minus $S$; longest losing streak | §4 |
+| $\bar A$ | Cohort mean of $A$ | §9 (R6) |
+| $S_i$ | **Settled rating**: rapid rating after game $N$; a proxy for true skill | §5 |
+| $X_i$ | All other adjustment covariates: 30-day activity, time control, hour and weekday of game 1, arena, swiss and non-pool shares, cohort month | §5 |
+| $C_i$ | **True cheating** indicator (1 = the account cheated). Never observed | §1 |
+| $Y^{\ast}_i$ | **Observed outcome**: 1 if the account carries the `tosViolation` flag at $T$. It is an error-prone measurement of $C_i$, and it can be seen only for accounts still open at $T$ | §1, §6 |
+| $Y^{RI}_i$ | 1 if the account lost a game that ended "Rules infraction" after game $K$ (descriptive only) | §6.2 |
+| $Z_i$, $Z^{(1)}_i$ | Pairing offset (opponent rating minus own rating): averaged over the first $K$ pool games, and in game 1 only. This is the natural-experiment variable | §4, §7 |
+| $J_i$, $\Pi_i$ | Engine substudy: change in top-1 engine match rate from the early window (E) to the later window (L); and an indicator that the later-window match rate exceeds the 99th percentile of rating-matched opponents | §11 |
+
+**Detection model**
+
+All of these are conditional on $A=a$, $S=s$, $X=x$; the condition is written out once here and abbreviated elsewhere.
+
+| Symbol | Meaning | Where |
+|---|---|---|
+| $\mathrm{Se}(a,s,x)$ | **Sensitivity** of Lichess detection: $P(Y^{\ast}=1 \mid C=1, A=a, S=s, X=x)$, the probability that a cheater gets flagged | §1, §10 |
+| $\mathrm{Sp}(a,s,x)$ | **Specificity**: $P(Y^{\ast}=0 \mid C=0, A=a, S=s, X=x)$, the probability that a non-cheater is *not* flagged. So $1-\mathrm{Sp}$ is the false-flag rate. §1 and §10 take it as constant, and set it to 1 in the primary bias analysis | §1, §10 |
+| $\mathrm{Se}_0$ | Baseline sensitivity, at $A = 0$ | §10 |
+| $r$ | Detection ratio: the multiplicative change in $\mathrm{Se}$ per extra point of $A$, so $\mathrm{Se}(A) = \mathrm{Se}_0 \cdot r^{A}$ | §10 |
+| $r^{\ast}$, $r^{\ast}_{\text{CI}}$ | Tipping points: the value of $r$ that makes the point estimate, or the one-sided confidence bound, reach the null | §10 |
+| $c$, $k$ | Closure sensitivity: the flag rate among closed accounts is $c$ times the open-account rate, with slope multiplier $k$ per point of $A$ | §9 (R6) |
+
+The §1 identity is the law of total probability over the unobserved $C$, with everything conditional on $(A,S,X)$:
+
+$$
+P(Y^{\ast}=1 \mid A,S,X) = \underbrace{P(Y^{\ast}=1 \mid C=1,A,S,X)}_{\mathrm{Se}} \cdot P(C=1 \mid A,S,X) + \underbrace{P(Y^{\ast}=1 \mid C=0,A,S,X)}_{1-\mathrm{Sp}} \cdot P(C=0 \mid A,S,X).
+$$
+
+**Estimands and model terms**
+
+| Symbol | Meaning | Where |
+|---|---|---|
+| $\theta$ | **Primary estimand**: the log odds ratio of $Y^{\ast}=1$ per extra point of $A$, conditional on $S$ and $X$ | §1, §8.1 |
+| $\theta_{\text{obs}}$, $\theta_{\text{true}}$ | $\theta$ for detected cheating ($Y^{\ast}$), and for true cheating ($C$); $\theta_{\text{obs}} \approx \theta_{\text{true}} + \log r$ | §10 |
+| $H_0$, $H_1$, $\alpha$ | $\theta \le 0$ against $\theta > 0$, at one-sided level $\alpha = 0.025$ | §2 |
+| $\text{ns}(\cdot, d)$ | Natural cubic spline with $d$ degrees of freedom | §8.1 |
+| $\beta_0, \gamma, \delta, \eta, \lambda$ | Nuisance coefficients in the primary model (intercept; time control; weekday; arena, swiss and non-pool shares; cohort month) | §8.1 |
+| $p$, $\hat p_{\text{open}}(A)$ | Base rate of flags (assumed, for the precision table); fitted flag probability among open accounts | §8.5, §9 |
+| $\sigma_{A \mid S}$ | Standard deviation of $A$ given $S$ (1.38 at $K=10$) | §8.5 |
+| IQR | Interquartile range of $A$; $r^{\text{IQR}}$ is the detection ratio between the 75th and 25th percentiles | §10 |
+
 ## 1. Estimand
 
 Let $A_i$ be early adversity for account $i$ over its first $K$ rated rapid games (§4), $S_i$ its settled rating (§5), and $X_i$ the other adjustment covariates. $Y^{\ast}_i \in \lbrace 0,1 \rbrace$ indicates that the account carries the Lichess `tosViolation` flag at the outcome pull date $T$. That flag means an engine mark *or* a boost mark **[V]**, so it is a measure of detected rule-breaking, not specifically of engine use (§6). It can be observed only for accounts that are still open at $T$ **[V]**.
@@ -27,7 +97,7 @@ reported as an odds ratio per one additional game-point dropped in the first $K$
 Every result in every table and figure is labelled **"detected cheating (ToS flag)"**, never "cheating". The relation to true cheating $C$ is
 
 $$
-P(Y^{\ast}=1 \mid A, S, X) = P(C=1 \mid A, S, X)\cdot \mathrm{Se}(A, S, X) \ +\  P(C=0 \mid A,S,X)\cdot(1-\mathrm{Sp}),
+P(Y^{\ast}=1 \mid A, S, X) = P(C=1 \mid A, S, X)\cdot \mathrm{Se}(A, S, X) + P(C=0 \mid A,S,X)\cdot(1-\mathrm{Sp}),
 $$
 
 and §10 deals with the fact that the detection sensitivity $\mathrm{Se}$ probably depends on $A$.
@@ -312,6 +382,7 @@ The opponents are the reference group, as in the single-account study.
 | Date | Section | Change | Reason | Outcome data accessed before the change? |
 |---|---|---|---|---|
 | 2026-11-24 | §1, 3.2, 7, 8.5, 9–11 | **Typographical erratum, rendering only; meaning unchanged.** Changed LaTeX that GitHub's math renderer mangles, because Markdown consumes the backslash before punctuation, or reads `*` as emphasis: `\{ \}` became `\lbrace \rbrace`, `\,` became `\thinspace`, `\;` became `\ `, `^*` became `^{\ast}`, and the §8.5 column headers `0.5\%`/`2\%` became `0.005`/`0.02`. Reported by David. | Display bug | No (no cohort outcome data accessed) |
+| 2026-11-24 | new §0, §1 | **Clarification, presentation only; design unchanged.** Added a §0 notation table that defines every symbol, with explicit definitions of $\mathrm{Se}$ and $\mathrm{Sp}$ and the total-probability identity behind the §1 equation. Removed the leftover spacing commands around "+" in the §1 equation. Requested by David. | Readability | No (no cohort outcome data accessed) |
 
 ## 16. Caveats for the write-up
 
