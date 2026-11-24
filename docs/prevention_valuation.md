@@ -5,6 +5,15 @@ Tags: **[V]** read from the primary source (here or in `docs/landscape.md`); **[
 search excerpt or press coverage because the primary page blocks automated fetches, so check it
 before quoting it in print.*
 
+**Notation** (used in "How Study 1 plugs in" and after)
+
+| Symbol | Meaning |
+|---|---|
+| $\mathrm{RR}$ | Study 1's risk ratio: risk of being *caught* cheating with a rough start against without one |
+| $p$ | Share of new accounts that get a rough start (the exposed share). Not the flag base rate $p$ of the analysis plan |
+| $\mathrm{PAF}$ | Population attributable fraction: the share of new-account cheating that removing the rough start would prevent, $p(\mathrm{RR}-1)/[1+p(\mathrm{RR}-1)]$ |
+| $r$ | Detection ratio from the analysis plan (§0, §10): how much more likely a rough-start cheater is to be caught |
+
 ## The pitch
 
 Online chess spends heavily, every month, on catching cheaters, and almost nothing is known about
