@@ -14,6 +14,7 @@ Stages: **WRANGLE** = data processing (outcome-free unless marked), **DESCRIBE**
 | [`pipeline/`](pipeline/README.md) | WRANGLE, DESCRIBE (report.md) | Study 1 steps 1-3: PGN header extraction, new-account cohort, early-adversity exposure (outcome-free) |
 | [`R/study1/`](R/study1/README.md) | INFER | Study 1 models, R1-R11 robustness, §7 natural experiment and §10 detection-bias analysis in R; sim check with known truth ([`sim_check.md`](R/study1/sim_check.md)) |
 | [`panel/`](panel/README.md) | WRANGLE (outcome data) | Ban-status panel: scheduled snapshots of ToS/closed status, interval-censored flag times (design: [`docs/ban_panel.md`](docs/ban_panel.md)) |
+| [`studies/round_numbers/`](studies/round_numbers/README.md) | DESCRIBE | Side study: players stop ~14% more often right after their rating crosses a multiple of 100 (dumps only, no outcomes) |
 | [`tools/verify_facts.py`](tools/verify_facts.py) | DESCRIBE | Small live checks of dump format and API response shape |
 | [`tools/engine_ranks.py`](tools/engine_ranks.py) | WRANGLE (+ DESCRIBE summary) | Per-move Stockfish MultiPV rank and centipawn loss for a focal player and their opponents (basis for the plan's engine-proxy substudy, §11) |
 | [`studies/self_report_start/`](studies/self_report_start/README.md) | INFER (simulation), DESCRIBE (calibration) | Follow-up Study E: how much early adversity a Chess.com-style self-reported start would remove, calibrated on outcome-free 2025-06 data; feeds `R/prevention_calculator.R` |

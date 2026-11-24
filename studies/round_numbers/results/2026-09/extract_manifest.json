@@ -1,0 +1,74 @@
+{
+  "stage": "extract",
+  "month": "2026-09",
+  "output": "/home/user/data/rep/month=2026-09/games.parquet",
+  "rows": 4596934,
+  "source": {
+    "file": null,
+    "url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-09.pgn.zst",
+    "byte_cap": 1500000000,
+    "compressed_bytes_read": 1500000000,
+    "complete_file": false,
+    "sha256_of_bytes_read": "a597cc9f2820c9cc26c9d71a3d88be5c7650e999ac904dc8cdfbaaf8221bf849",
+    "sha256_published": "1de8eb64fed443f4be310c779e8d60a13bcfc6e3b104bcb39a018eb056edec89",
+    "sha256_published_source": "https://database.lichess.org/standard/sha256sums.txt (cached at cache/dumps/sha256sums_20261124T132323Z.txt)",
+    "sha256_verified": null,
+    "zstd_exit_code": 1,
+    "zstd_stderr": "/*stdin*\\ : Read error (39) : premature end"
+  },
+  "options": {
+    "plies": "rapid",
+    "awk": "mawk",
+    "row_group_rows": 1000000
+  },
+  "run": {
+    "started_utc": "2026-11-24T13:23:23+00:00",
+    "finished_utc": "2026-11-24T13:29:22+00:00",
+    "elapsed_s": 359.9,
+    "argv": [
+      "/home/user/lichess-fairplay/pipeline/fairplay/__main__.py",
+      "extract",
+      "--month",
+      "2026-09",
+      "--mb",
+      "1500",
+      "--out-root",
+      "/home/user/data/rep"
+    ],
+    "git": {
+      "commit": "c0cbc470ab0eb372ddca5a25d399bbfbf9486528",
+      "dirty": false
+    }
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v819-x86_64-with-glibc2.39",
+    "pyarrow": "26.0.1",
+    "duckdb": "2.0.1",
+    "zstd": "*** Zstandard CLI (64-bit) v1.5.5, by Yann Collet ***",
+    "awk": "mawk 1.3.4 20240123",
+    "awk_path": "/usr/bin/mawk"
+  },
+  "summary": {
+    "games": 4596934,
+    "ts_min": "2026-09-01 00:00:00",
+    "ts_max": "2026-09-02 14:37:03",
+    "games_missing_a_ratingdiff": 18844,
+    "games_unfinished_result": 426,
+    "games_white_equals_black": 0,
+    "file_order_ts_inversions": 17916,
+    "games_by_perf": {
+      "Blitz": 2120117,
+      "Bullet": 1634274,
+      "Rapid": 768986,
+      "UltraBullet": 42353,
+      "Classical": 26562,
+      "Correspondence": 4642
+    },
+    "games_by_event_kind": {
+      "game": 4246806,
+      "tournament": 332352,
+      "swiss": 17776
+    }
+  }
+}

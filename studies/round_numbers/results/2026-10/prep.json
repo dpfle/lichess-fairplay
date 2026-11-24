@@ -1,0 +1,6 @@
+{
+  "prep_sql": "studies/round_numbers/prep.sql",
+  "duckdb": "2.0.1",
+  "elapsed_s": 19.7,
+  "input": "data/big/month=2026-10"
+}
