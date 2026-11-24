@@ -1,0 +1,13 @@
+"check","observed","simulated","n_obs_first_game"
+"first_game_offset_mean (virtual 1450 rule: about -50)",-52.8317757009346,-46.5555320220925,NA
+"mean_A10",5.85280373831776,5.781385,NA
+"sd_A10",1.93511329478352,1.87332593941251,NA
+"sd_A10_given_R20",1.38008340893152,1.09300358320516,NA
+"median_absdiff_g1",239.5,221.23185125284,NA
+"median_absdiff_g3",101,101.943382160739,NA
+"median_absdiff_g10",34.5,36.0176350440685,NA
+"median_absdiff_g20",18,21.4199857545812,NA
+"first_game_loss_diff_white_vs1500",-237,-243.8,53
+"first_game_loss_diff_black_vs1500",-237,-228.1,13
+"first_game_win_diff_white_vs1500",240,228.1,31
+"first_game_win_diff_black_vs1500",245,243.8,13

@@ -16,3 +16,4 @@ Stages: **WRANGLE** = data processing (outcome-free unless marked), **DESCRIBE**
 | [`panel/`](panel/README.md) | WRANGLE (outcome data) | Ban-status panel: scheduled snapshots of ToS/closed status, interval-censored flag times (design: [`docs/ban_panel.md`](docs/ban_panel.md)) |
 | [`tools/verify_facts.py`](tools/verify_facts.py) | DESCRIBE | Small live checks of dump format and API response shape |
 | [`tools/engine_ranks.py`](tools/engine_ranks.py) | WRANGLE (+ DESCRIBE summary) | Per-move Stockfish MultiPV rank and centipawn loss for a focal player and their opponents (basis for the plan's engine-proxy substudy, §11) |
+| [`studies/self_report_start/`](studies/self_report_start/README.md) | INFER (simulation), DESCRIBE (calibration) | Follow-up Study E: how much early adversity a Chess.com-style self-reported start would remove, calibrated on outcome-free 2025-06 data; feeds `R/prevention_calculator.R` |
