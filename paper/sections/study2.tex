@@ -1,0 +1,83 @@
+\section{Study 2: a harder first opponent and retention}
+\label{sec:study2}
+
+\subsection{Design}
+\label{sec:s2-design}
+
+Study~1's exposure exists only for accounts that reach game~$K$, and only 39\% of new rapid-first
+accounts do. Most quitting happens before that, and the accounts that reach game~$K$ despite a
+rough start are selected for persistence. Study~2 therefore starts at game~1.
+
+\paragraph{Population and outcome.} The base cohort $\mathcal B$ is Study~1's cohort before the
+$N$-game requirement and the engine-like screen. The primary set $\mathcal P$ keeps accounts whose
+first game was a pool game (API \code{source = pool}), where the pairing draw applies. The primary
+outcome $Y^{30}$ is at least one rated game in any speed in days $[30,60)$ after game~1. It is
+fully observed with the dumps to 2025-07, since every first game is no later than 2025-05-31.
+``Inactive'' means no rated standard chess: casual games, puzzles and visits are invisible, and a
+player who moves from rapid to blitz has not quit.
+
+\paragraph{Estimand.} Given the design covariates $W$, which fix the pool's composition at the
+moment of pairing, the first-game offset $\ZI$ is independent of the newcomer's unknown strength,
+except for the untrusted-account rule (sensitivity S1). The primary estimand is the
+intention-to-treat effect of a harder first pairing,
+\[
+  \beta = \frac{\partial}{\partial(\ZI/100)}\, P\!\left(Y^{30}=1 \mid \ZI, W\right),
+  \qquad Y^{30}_i = \alpha + \beta\,\frac{\ZI_i}{100} + g(W_i) + \varepsilon_i,
+\]
+estimated by a linear probability model with HC2 errors. No skill adjustment is needed or
+possible: the offset is partly randomised, and any skill measure taken after game~1 conditions on
+continuing to play. The one confirmatory test is $H_0\colon \beta \ge 0$ against $\beta < 0$ at
+one-sided $\alpha = 0.025$. Alongside it: a logit average marginal effect, the first stage
+$\pi$ (points dropped in game~1 per 100~points), and the Wald ratio $\beta/\pi$, labelled ``if the
+result is the only channel'' because a stronger opponent can also change the length of the game
+and the size of the rating loss.
+
+\paragraph{Landmark analysis.} To connect with Study~1, the secondary estimand $\phi$ uses $A$
+among accounts that reached game~$K=10$ within 14~days: $Y^{30} \sim \phi A + \ns(R_K, 4) + X$,
+and the same instrumented by $Z$. Membership requires playing on, which goes with persistence, so
+$\phi$ is biased toward ``no harm''. A negative $\phi$ is conservative, and a null $\phi$ is not
+evidence of no harm.
+
+\subsection{Results}
+\label{sec:s2-results}
+
+\draftnote{Primary estimate and test decision; the first-stage $F$ and what $\beta/\pi$ means;
+whether the effect lasts ($Y^{60}$, $Y^{90}$, survival); the landmark estimate with its bias
+direction stated. Then one sentence on the policy reading: the randomised range is about
+$\pm 150$ points in one game, far smaller than the mismatch a 1500 start creates for a weak
+player.}
+
+\paragraph{Primary estimate.} Among \res{ret.n} accounts whose first game was a pool game, a first
+opponent 100~points stronger changes the probability of still playing in days 30--60 by
+\res{ret.beta}~pp (95\% CI \res{ret.beta.lo} to \res{ret.beta.hi}; one-sided 97.5\% upper bound
+\res{ret.beta.ub}). $H_0$ is \res{ret.reject}. The first stage is $\hat\pi = \res{ret.pi}$ points
+dropped in game~1 per 100~points ($F = \res{ret.pi.f}$), so the effect of one point dropped in
+game~1, if the result is the only channel, is \res{ret.iv}~pp \res{ret.iv.ci}. In survival terms,
+the hazard of a first 30-day lapse changes by a factor of \res{ret.cox.hr} \res{ret.cox.ci} per
+100~points.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Study~2 primary analysis: retention at day 30 and the first-game pairing offset $\ZI$
+(pp per 100~points), with its companions.}
+\label{tab:s2-primary}
+\resulttable{ret_primary}{\code{<retention out>/results/estimates.csv}}
+\end{table}
+
+\paragraph{Landmark at game 10.} Given the rating after game~10, each extra point dropped in the
+first 10~games changes $P(Y^{30}=1)$ by \res{ret.phi}~pp \res{ret.phi.ci}, among \res{ret.phi.n}
+accounts (biased toward no harm; \cref{sec:lim-persist}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Study~2 landmark analysis (secondary) and its sensitivity variants S6 and S8.}
+\label{tab:s2-landmark}
+\resulttable{ret_landmark}{\code{<retention out>/results/estimates.csv}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{ret_spec_beta}{0.8\linewidth}{\code{<retention out>/results/spec_curve_beta.png}}
+\caption{Every pre-registered variant of $\beta$ (S1, S3--S5, S7, S10).}
+\label{fig:s2-spec}
+\end{figure}

@@ -1,0 +1,108 @@
+\section{What would a self-reported start change?}
+\label{sec:selfreport}
+
+Studies~1 and~2 estimate what early adversity does. This section asks how much of it a different
+start rule would remove. It is the first link of the policy argument only (start rule $\to$
+early adversity); the link from adversity to cheating or quitting is the job of the two studies.
+
+\subsection{Model and calibration}
+\label{sec:sr-model}
+
+We simulate each new player's first 50 rated rapid games under Lichess's rules as read from the
+source: the Glicko-2 update with Lichess's constants, colour advantage, rating floor and caps; the
+random pairing rating for provisional players, the virtual 1450 first pairing and the untrusted
+rule; and a share of non-pool games with widely spread opponents. Results follow a
+Bradley--Terry model on true strengths $\eta_i$ with a small draw rate. Replaying the observed games
+of the calibration sample through the rating code reproduces the observed rating after each game
+to a median error of 9~points at game~1 (against a median change of 240) and 2--4~points from
+game~3 on.
+
+The calibration data are outcome-free. 1{,}200 fresh rapid starters were sampled from the 2025-06
+dump, a month Study~1 had already excluded, and their game histories were pulled once each. Of
+these, 676 were new and rapid-first, and the 214 that reached 20 rated rapid games (Study~1's
+eligibility rule) were used for the fit. A simulated minimum-distance fit to 22 summaries of their
+first 20 games gives a skew-normal strength distribution with mean \res{sr.eta.mean} and SD
+\res{sr.eta.sd}: the typical eligible newcomer is about 250~points weaker than the start. Under the
+status quo, true strength explains \res{sr.r2eta} of the variance of $A$, which is the part that
+Study~1's conditioning on $S$ removes.
+
+\paragraph{Start rules.} The status quo (1500, RD~500, first pairing at 1450); a fixed lower
+default at the median newcomer's strength (1250); a self-reported start that maps each player's
+own guess to the nearest of four levels (800, 1100, 1500, 1900), with base-case self-assessment
+slope $\lambda = 0.7$, bias $b = +100$, noise $\sigma_r = 200$, 20\% who skip the question and
+2\% who sandbag; variants with skippers at 1250, with RD~350, and with calibrated answers; and an
+oracle start at true strength, the best any start rule could do with RD~500. All rules run on the
+same simulated players with the same random stream.
+
+\subsection{Results}
+\label{sec:sr-results}
+
+\paragraph{Base case.} The share of newcomers \emph{crushed} in their first 10~games (7 or more
+points dropped) is \res{sr.crushed.statusquo} under the status quo, \res{sr.crushed.selfreport}
+with a self-reported start, \res{sr.crushed.selfreporthonest} if players answered honestly, and
+\res{sr.crushed.oracle} at the oracle start, which is the floor that luck alone leaves
+(\cref{tab:sr-policies}). The gain is concentrated among the weakest players. Players truly below
+1000 are \res{sr.weak.share} of the eligible population, and \res{sr.weak.crushed.statusquo} of
+them are crushed today, against \res{sr.weak.crushed.selfreport} with self-report
+(\cref{fig:sr}).
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Start rules in the base case (100{,}000 simulated players). Crushed: $A \ge 7$ at
+$K=10$. $E^{+}$, $E^{-}$: excess adversity and easy-win deficit relative to the oracle start.
+Lopsided: games in the first 20 with a true expected score below 0.1 for the newcomer, or above 0.9
+against their established opponent. $T_{\text{conv}}$: games until the rating is within 100 of
+true strength.}
+\label{tab:sr-policies}
+\resizebox{\linewidth}{!}{\resulttable{sr_policies}{\code{studies/self_report_start/results/policies_base.csv}}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{sr_policies}{0.85\linewidth}{\code{policies_base.csv} and \code{policies_by_band.csv}}
+\caption{Share crushed in the first 10~games by start rule, for all eligible players and for
+players truly below 1000.}
+\label{fig:sr}
+\end{figure}
+
+\paragraph{How much rests on assumptions.} Over 400 draws of the assumptions, a realistic
+self-report cuts the crushed share by \res{sr.cut.crushed} \res{sr.cut.crushed.ci} and removes \res{sr.removed.excess} \res{sr.removed.excess.ci} of the
+excess adversity (\cref{tab:sr-assumptions}). These are assumption intervals, not confidence
+intervals. Almost all of the range comes from how people answer the sign-up question: the
+self-assessment bias and slope dominate, and nothing about the opponent pool, draws or the
+untrusted rule matters much. Calibrated answers would remove \res{sr.removed.honest}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Self-report against the status quo over the assumption draws (400 draws of 20{,}000
+players): median and 2.5--97.5\% range.}
+\label{tab:sr-assumptions}
+\resulttable{sr_assumptions}{\code{studies/self_report_start/results/assumption_summary.csv}}
+\end{table}
+
+\paragraph{Design lessons.} A plain lower default for everyone removes more of the newcomer's
+excess adversity (\res{sr.removed.fixed}, \res{sr.removed.fixed.ci}) than a self-report, but it
+hands the mismatch to established players: the easy-win deficit rises from \res{sr.deficit.sq} to
+\res{sr.deficit.fixed}. A self-report keeps that deficit near today's level. Starting a
+self-reported rating at RD~350 is worse than keeping RD~500, because wrong picks are corrected
+more slowly. Combining the two ideas (self-report, with skippers at the lower default) is the best
+realistic option in the simulation.
+
+\paragraph{From adversity to prevented cheating.} With an \emph{illustrative} odds ratio of 1.10
+per point of $A$, the base-case self-report would prevent \res{sr.rho110} \res{sr.rho110.ci} of
+reachable new-account cheating (\cref{tab:sr-valuation}). These rows use placeholder odds ratios,
+not Study~1's estimate.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Translation to prevented flags per year at the prevention calculator's default inputs,
+by illustrative odds ratio per point of $A$ (g-computation over the simulated distribution of
+$A$).}
+\label{tab:sr-valuation}
+\resizebox{\linewidth}{!}{\resulttable{sr_valuation}{\code{studies/self_report_start/results/valuation_route1.csv}}}
+\end{table}
+
+\draftnote{When Study~1 reports, rerun Route~1 of \code{studies/self_report_start/R/link_valuation.R}
+with $\hat\theta$ and its interval in place of the illustrative odds ratios, and replace this
+paragraph and \cref{tab:sr-valuation}. That needs a small code change, which the study's handoff
+list already names.}

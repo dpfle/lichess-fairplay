@@ -1,0 +1,98 @@
+\section*{Notation}
+\addcontentsline{toc}{section}{Notation}
+\label{sec:notation}
+
+Look up any symbol here first. The definitions aim to make the equations readable rather than
+to be fully rigorous; the last column points to the details. Subscript $i$ indexes accounts and
+$j$ an account's counted rated rapid games in time order (\cref{sec:data-games}). Symbols keep the
+meaning they have in the pre-registered plans, except where a note below says otherwise.
+
+\paragraph{Notation choices that signal intent.}
+\begin{itemize}
+  \item \textbf{A star marks an observed proxy.} $\Ystar$ is the fair-play flag that we observe;
+    $C$ is true cheating, which we never observe. Every equation in $\Ystar$ is about
+    \emph{detection}, and $\Se$ and $\Sp$ connect the two.
+  \item \textbf{Greek for latent, Latin for displayed.} In the simulation, $\eta_i$ is a player's
+    true strength and $R_{ij}$ is the rating Lichess shows: a noisy, lagging proxy of $\eta_i$.
+    The settled rating $S_i$ is the observed stand-in for $\eta_i$ in Study~1.
+  \item \textbf{$A$ and $D$ are points dropped}, which is what the player experiences;
+    \textbf{$Z$ is a pairing offset}, which Lichess partly randomises. A superscript on $Y$ is a
+    time window, not a power.
+  \item Hats mark estimates. Effects on probabilities are in percentage points (pp) unless marked
+    relative.
+\end{itemize}
+
+{\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{$}l<{$} p{0.68\linewidth} l}
+\toprule
+\text{Symbol} & Meaning & Where \\
+\midrule
+\endfirsthead
+\toprule
+\text{Symbol} & Meaning & Where \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{l}{\emph{Windows, sizes, dates}} \\
+K & Early window: the first $K$ counted games (primary $K=10$) & \cref{sec:s1-exposure} \\
+N & Games needed for Study~1 eligibility; the settled rating is read at game $N$ (primary $N=20$) & \cref{sec:data-cohort} \\
+M & Cohort month: 2025-03, 2025-04 or 2025-05 & \cref{sec:data-cohort} \\
+T & Date of the single outcome pull from the users API (Study~1) & \cref{sec:data-outcome} \\
+\tau & End of follow-up in the dumps (Study~2): the start of the month after the last dump extracted & \cref{sec:s2-design} \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Game level (PGN headers)}} \\
+R_{ij},\ R^{o}_{ij} & Pre-game rating of the account, and of its opponent, in game $j$ & \cref{sec:s1-exposure} \\
+O_{ij} & Score in game $j$: 1 win, $\tfrac12$ draw, 0 loss & \cref{sec:s1-exposure} \\
+Z_{ij} & Pairing offset in game $j$, $R^{o}_{ij} - R_{ij}$ & \cref{sec:s2-design} \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Account level}} \\
+A_i & \textbf{Early adversity}: points dropped in the first $K$ games, $\sum_{j\le K}(1-O_{ij})$; one unit is one extra loss & \cref{sec:s1-exposure} \\
+\bar A & Cohort mean of $A$ (closure sensitivity R6) & \cref{app:s1} \\
+D_i & Points dropped in game 1, $1-O_{i1}$ & \cref{sec:s2-design} \\
+S_i & \textbf{Settled rating}: rapid rating after game $N$; observed proxy of true strength & \cref{sec:s1-design} \\
+R_{iK} & Rating after game $K$ (Study~2 landmark) & \cref{sec:s2-design} \\
+X_i & Study~1 adjustment covariates: 30-day activity, time control, hour and weekday of game 1, arena, swiss and non-pool shares, cohort month & \cref{sec:s1-design} \\
+W_i & Study~2 design covariates fixed before game 1: time control $\times$ hour block, weekday, calendar week, colour of game 1, cohort month & \cref{sec:s2-design} \\
+Z_i,\ \ZI_i & Mean pairing offset over the pool games among the first $K$; first-game offset $R^{o}_{i1}-1500$. The natural-experiment variables & \cref{sec:s1-ne} \\
+U_i & Unmeasured persistence (``grit''): anything that keeps a player playing regardless of results & \cref{sec:lim-persist} \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Outcomes}} \\
+C_i & \textbf{True} cheating indicator. Never observed & \cref{sec:s1-design} \\
+\Ystar_i & \textbf{Observed} outcome: the account carries the \code{tosViolation} flag at $T$ (engine \emph{or} boost mark). Observable only for accounts still open at $T$ & \cref{sec:data-outcome} \\
+Y^{30}_i & Still playing at day 30: at least one rated game (any speed) in days $[30,60)$ after game 1. Study~2's primary outcome & \cref{sec:s2-design} \\
+Y^{7}_i,\ Y^{60}_i,\ Y^{90}_i & Returns within 7 days; active in days $[60,90)$; active in $[90,120)$ & \cref{app:s2} \\
+T^{\text{lapse}}_i & Time from game 1 to the first game followed by 30 days without a rated game & \cref{app:s2} \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Detection model (all conditional on $A=a$, $S=s$, $X=x$)}} \\
+\Se(a,s,x) & Sensitivity of detection, $P(\Ystar=1 \mid C=1, a,s,x)$: the chance a cheater is flagged & \cref{sec:s1-bias} \\
+\Sp(a,s,x) & Specificity, $P(\Ystar=0 \mid C=0, a,s,x)$; $1-\Sp$ is the false-flag rate & \cref{sec:s1-bias} \\
+\Se_0,\ r & Baseline sensitivity at $A=0$, and the detection ratio per point of $A$: $\Se(A)=\Se_0\, r^{A}$ & \cref{sec:s1-bias} \\
+r^{\ast},\ r^{\ast}_{\text{CI}} & Tipping points: the $r$ that brings the estimate, or its one-sided bound, to the null; $r^{\text{IQR}}$ is the same ratio between the upper and lower quartiles of $A$ & \cref{sec:s1-bias} \\
+c,\ k & Closure sensitivity: flag rate among closed accounts is $c$ times the open-account rate, with slope multiplier $k$ per point of $A$ & \cref{app:s1} \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Estimands}} \\
+\theta & \textbf{Study~1 primary}: log odds ratio of $\Ystar=1$ per extra point of $A$, given $S$ and $X$. $\theta_{\text{obs}}\approx\theta_{\text{true}}+\log r$ & \cref{sec:s1-design} \\
+\beta & \textbf{Study~2 primary}: change in $P(Y^{30}=1)$, in pp, per 100 points of $\ZI$, given $W$ & \cref{sec:s2-design} \\
+\pi & Study~2 first stage: change in $E[D]$ per 100 points of $\ZI$; $\beta/\pi$ is the IV estimand & \cref{sec:s2-design} \\
+\phi & Study~2 landmark: change in $P(Y^{30}=1)$ per extra point of $A$, given $R_K$ and $X$ & \cref{sec:s2-design} \\
+H_0,\ \alpha & One-sided tests at $\alpha=0.025$; one confirmatory test per study & \cref{sec:s1-design} \\
+\ns(\cdot, d) & Natural cubic spline with $d$ degrees of freedom & \cref{sec:s1-design} \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Simulation of start rules (\cref{sec:selfreport})}} \\
+\eta_i & \textbf{True strength} (latent): the rating player $i$ would settle at & \cref{sec:sr-model} \\
+\tilde A_i & Expected points dropped, $\sum_{j\le K}(1-p_{ij})$ with $p_{ij}$ the true expected score: $A_i$ without the result noise. (The plan writes this $\bar A_i$; renamed here to avoid a clash with the cohort mean $\bar A$) & \cref{sec:sr-model} \\
+\text{crushed}_i & $\mathbb{1}\{A_i \ge 7\}$ at $K=10$ & \cref{sec:sr-model} \\
+E^{+},\ E^{-} & Excess adversity, $\operatorname{mean}_i(\tilde A_i - \tilde A_i^{\text{oracle}})_+$, and easy-win deficit, $\operatorname{mean}_i(\tilde A_i^{\text{oracle}} - \tilde A_i)_+$ & \cref{sec:sr-model} \\
+T^{\text{conv}}_i & Convergence time: first game with $\lvert R_{ij}-\eta_i\rvert\le 100$ & \cref{sec:sr-results} \\
+\lambda,\ b,\ \sigma_r & Self-assessment slope, bias and noise: the guess is $1500+\lambda(\eta_i-1500)+b+\mathcal N(0,\sigma_r^2)$ & \cref{sec:sr-model} \\
+\rho & Relative cut in reachable new-account cheating, the prevention calculator's input & \cref{sec:sr-results} \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Round-number appendix only}} \\
+R,\ R^{+} & Pre-game and post-game rating ($R^{+}=R+\Delta$, $\Delta$ the rating change) & \cref{app:rn} \\
+m,\ o & Threshold $100k+o$; $o=0$ is the round-number set & \cref{app:rn} \\
+H & Stop indicator: the player's next game starts more than a game length plus 20 minutes later & \cref{app:rn} \\
+\psi_o & Effect of crossing threshold set $o$ on $P(H=1)$, among crossers & \cref{app:rn} \\
+\end{longtable}
+}

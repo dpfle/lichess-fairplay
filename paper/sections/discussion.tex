@@ -1,0 +1,25 @@
+\section{Discussion: the case against a fixed 1500 start}
+\label{sec:discussion}
+
+\draftnote{Write this section last, once both studies are in. Suggested shape, about one page:
+(i) what each strand found, in one sentence each, with its interval; (ii) how they combine: the
+simulation gives the change in early adversity a start rule buys, and Studies~1 and~2 give what
+a point of adversity costs, so their product is the policy effect, under the transfer
+assumption (\cref{sec:s1-design}) and the extrapolation beyond the randomised range
+(\cref{sec:s2-design}); (iii) why retention is the larger stake for the platform even if the
+cheating effect is the more striking finding; (iv) the concrete recommendation and what Lichess
+could measure cheaply to firm it up: an A/B test of a sign-up level question would pin down the
+self-assessment parameters that dominate the simulation's uncertainty.}
+
+\paragraph{Combining the strands.} The simulation gives the change in early adversity that a start
+rule would buy; Study~1 gives the change in detected cheating per point of adversity, and Study~2
+the change in retention per 100~points of first-opponent strength. With Study~1's estimate in
+place of the illustrative odds ratio, a realistic self-reported start would prevent
+\res{s1.policy.rho} of reachable new-account cheating.
+
+\paragraph{The trade-off a start rule faces.} Any start rule moves mismatches between newcomers
+and established players. A lower fixed default protects weak newcomers but feeds strong ones easy
+wins against established players; a self-report does not, as long as players answer reasonably
+well. A self-report option also invites deliberate sandbagging, which is itself a fair-play
+problem, so a lowest level that is easy to pick should come with the same boost detection that
+Lichess applies to new accounts today.

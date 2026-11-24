@@ -1,0 +1,65 @@
+\section{Introduction}
+\label{sec:intro}
+
+Lichess, the largest free chess server, gives every new account the same starting rating in every
+rating pool: 1500, with a rating deviation (RD) of 500. The rating then moves quickly, by
+about 240~points a game at first, until it settles near the player's strength. For the many
+newcomers who are much weaker than 1500, those first games are mismatches. A player who would
+settle at 1000 is paired against opponents rated around 1450 and loses most of them before the
+rating catches up. The rating system is doing its job, but the newcomer pays for that correction
+in lost games.
+
+This paper argues that the fixed start has costs beyond a few unpleasant evenings. We study
+three of them, each with its own pre-registered plan written before any outcome was seen:
+
+\begin{enumerate}
+  \item \textbf{Cheating} (Study~1, \cref{sec:study1}). Lab experiments find that losing a
+    contest can raise later dishonesty \citep{NeckerPaetzel2022}. Does a rough start make an account
+    more likely to be caught using an engine? The outcome is Lichess's own fair-play flag, an
+    \emph{error-prone measure} of cheating, and the central threat is that how easily a cheater is
+    caught may itself depend on how their account started. We treat that threat as a
+    quantitative bias analysis rather than a caveat.
+  \item \textbf{Retention} (Study~2, \cref{sec:study2}). A platform loses far more players to
+    quitting than to cheating. Lichess randomises part of the pairing of provisional players
+    \citep[facts P1--P3]{datafacts}, so the strength of a new account's first opponent is partly
+    a lottery. We use that lottery to ask whether a harder start makes newcomers stop playing.
+  \item \textbf{Prevention} (\cref{sec:selfreport}). Chess.com lets new players pick a starting
+    level. How much of the early mismatch would a self-reported start remove on Lichess, and what
+    would it cost established players? A simulation of Lichess's rating and pairing rules,
+    calibrated on outcome-free data, answers the first link of the argument: start rule to
+    early adversity.
+\end{enumerate}
+
+A short appendix (\cref{app:rn}) shows the behavioural premise in a different setting: players
+respond to the rating number itself. They are markedly more likely to end a session right after
+their rating crosses a multiple of 100. That result concerns session stopping, not retention, and
+it supports the thesis only by showing that the displayed rating carries weight with players.
+
+\paragraph{What is new.} To our knowledge, no study evaluates the starting rating as a platform
+design choice against any player outcome (\cref{sec:setting}). Study~1 would be the first
+large-sample field test of whether competitive adversity raises later cheating, and it treats ban
+status as a misclassified outcome whose sensitivity may depend on the exposure. Study~2 uses the
+platform's own randomisation of provisional pairings as an instrument, which we have not seen used
+in chess research. Everything uses public data: the monthly game dumps and the public users API.
+
+\paragraph{Results in brief.}
+\res{s1.n} new rapid accounts entered Study~1. Each extra point dropped in the first 10~games
+changes the odds of detected cheating (ToS flag) by a factor of \res{s1.or} (95\% CI \res{s1.or.lo}
+to \res{s1.or.hi}), given the settled rating. A detection advantage of \res{s1.rstariqr}-fold for
+high- over low-adversity cheaters would fully explain the association
+(\cref{sec:s1-bias}).\footnote{This is the headline form the plan fixed in advance (plan
+\S10): ``a detection advantage of $r^{\ast\,\text{IQR}}$ for high- over low-adversity cheaters
+would fully explain the association''.} In Study~2, 100~points of first-opponent strength change
+the probability of still playing in month two by \res{ret.beta}~pp (\res{ret.beta.lo} to
+\res{ret.beta.hi}). A realistic self-reported start would cut the share of newcomers crushed
+in their first 10~games by \res{sr.cut.crushed} \res{sr.cut.crushed.ci}.
+
+\draftnote{Replace this paragraph with a direction-aware summary once both studies are in, and
+say in one sentence how the three strands combine into the policy case
+(\cref{sec:discussion}).}
+
+\paragraph{Roadmap.} \Cref{sec:setting} describes how Lichess rates, pairs and polices new
+players. \Cref{sec:data} covers the data and the cohort. \Cref{sec:study1,sec:study2} give the
+design and results of the two studies, and \cref{sec:selfreport} the simulation.
+\Cref{sec:discussion} puts them together, and \cref{sec:limitations} lists what the designs
+cannot rule out.

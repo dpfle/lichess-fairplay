@@ -1,0 +1,27 @@
+\begin{abstract}
+\noindent
+Every new Lichess account starts each rating pool at 1500. Most newcomers are much weaker than
+that: in a calibrated simulation, the typical new rapid player who sticks around for 20 games is
+about \res{sr.eta.mean}~points strong (SD \res{sr.eta.sd}), so their first games are mismatches
+until the rating falls to where it belongs. We argue that this fixed start is costly, and we
+test three consequences, each under a pre-registered plan. \emph{Study~1} asks whether a rough
+start raises the chance that an account is later caught cheating. Among
+\res{s1.n}~new rapid accounts, each extra point dropped in the first 10~games multiplies the odds
+of detected cheating (a ToS flag) by \res{s1.or} (95\% CI \res{s1.or.lo} to \res{s1.or.hi}), holding the settled
+rating fixed. Because detection may itself depend on the exposure, we report the detection
+advantage that would explain the association away (\res{s1.rstariqr}-fold between the upper and
+lower quartiles of adversity). \emph{Study~2} uses the random component of Lichess's own pairing
+of provisional players as a natural experiment. A first opponent 100~points stronger changes the
+probability of still playing a month later by \res{ret.beta}~percentage points (95\% CI
+\res{ret.beta.lo} to \res{ret.beta.hi}). \emph{A simulation}, calibrated on outcome-free data,
+asks what a Chess.com-style self-reported start would change. It cuts the share of newcomers
+crushed in their first 10~games from \res{sr.crushed.statusquo} to \res{sr.crushed.selfreport},
+and how honestly players answer the sign-up question decides most of the gain. A supporting
+appendix shows that players respond to the rating number itself: they are
+\res{rn.up.rel}~more likely to end a session right after crossing a multiple of 100.
+\end{abstract}
+
+\draftnote{Rewrite the Study~1 and Study~2 sentences once the estimates are in, so that their
+wording matches the direction and precision of what was found (a null is reported with the same
+prominence, plan \S2). Keep the label ``detected cheating (ToS flag)'' wherever the outcome is
+named.}

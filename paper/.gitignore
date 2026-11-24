@@ -1,0 +1,4 @@
+# Build outputs (LaTeX intermediates are ignored at the repo root)
+build/
+*.pdf
+*.log

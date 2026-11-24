@@ -1,0 +1,64 @@
+\section{Setting: how Lichess rates, pairs and polices new players}
+\label{sec:setting}
+
+Facts in this section were read from the Lichess source code at pinned commits, from official
+documentation, or checked live; each is recorded with its source and status in the repository's
+fact sheet \citep{datafacts}. Facts marked there as unverified are not used.
+
+\paragraph{Ratings.} Lichess uses Glicko-2 \citep{Glickman2012} with one rating per perf (bullet,
+blitz, rapid, classical, \dots). Every perf of every account starts at 1500 with RD~500 and
+volatility 0.09 (since 2020-09). A rating is \emph{provisional} while RD~$\ge 110$. In outcome-free
+checks of the 2025-03 dump, every new rapid account was still provisional at game~10, 49\% at
+game~12 and 8\% at game~20. The median absolute rating change was 236~points at game~1, 37 at
+game~10 and 18 at game~20. The first 10~games are therefore the provisional window, and by game~20
+the rating has largely settled.
+
+\paragraph{Pairing.} Since 2020-10 a provisional player in the quick-pairing pool is matched on a
+\emph{random pairing rating} drawn from $\mathcal N\!\left(R, (0.3\,\mathrm{RD})^2\right)$ and
+truncated to $R \pm \mathrm{RD}$. A new account's first pool game is paired as if rated 1450 (since
+2025-01-17), so with RD~500 the pairing rating has an SD of about 150~points. Since 2025-01-22,
+``untrusted'' new accounts (VPN or proxy, suspicious user agent) are paired 100~points lower with
+half the spread. Lichess's own commit message reports that new players score 0.37 on average in
+their first rapid game; in the 2025-03 slice they scored 0.32.
+
+\paragraph{Fair-play enforcement.} Detection combines two machine-learning systems (Irwin, which
+analyses engine lines of a suspect's games, and Kaladin, which works on per-player aggregates),
+reports from users and review by moderators. A sanctioned account carries a public
+\code{tosViolation} flag. That flag means an engine mark \emph{or} a boost (sandbagging) mark, and
+marks can be reversed. The API gives no date for the mark. A closed account returns only its id,
+username and \code{disabled: true}, so its flag cannot be seen at all. Lichess reports volumes
+(72{,}000 accounts flagged for engine assistance in 2023) but no rates by account age or rating.
+
+\paragraph{The alternative.} Chess.com asks new players to choose a level at sign-up (``New to
+chess'' 400 through ``Advanced'' 1600, as of 2025). Chess.com reports that nearly 40\% of the
+accounts it closes are no more than two weeks old, and has said it is considering pools in which
+new accounts first play each other \citep{ChesscomClosures2025}. Lichess users have asked for a
+self-chosen start; no decision by Lichess staff was found.
+
+\subsection{Related work}
+\label{sec:related}
+
+\paragraph{Why people cheat after losing.} Lab evidence conflicts. \citet{SchurrRitov2016} find
+that \emph{winners} cheat more afterwards, a result that failed a pre-registered replication
+\citep{Colman2022}. \citet{NeckerPaetzel2022} find that first-round losers in a repeated
+real-effort contest raise their cheating in the next round, which is the closest analogue to
+Study~1. In the field, cheating in an online game spreads mainly to players who are themselves
+killed by cheaters \citep{KimTsvetkova2022}.
+
+\paragraph{Losing and quitting.} \citet{Avoyan2025} model session stopping on Chess.com and find
+players who stop after losses and players who stop after wins. \citet{ChenElmachtoubLei} model
+churn after losing streaks on 5.4M Lichess games and find that engagement-aware matchmaking beats
+pure skill matching. \citet{Haenni2019} uses random pairings in amateur tennis and finds that
+losing delays re-enrolment. None of these studies new accounts, or the starting rating as the
+cause of early losses.
+
+\paragraph{Misclassified and selectively detected outcomes.} With one-sided misclassification
+(no false flags) and sensitivity that varies with the exposure by a ratio $r$, the observed risk
+ratio is the true one times $r$ \citep{Neuhaus1999,LashFoxMacLehose2021}. The same structure appears
+in positive-unlabelled learning \citep{ElkanNoto2008,BekkerDavis2020}. We use the closed-form
+tipping point this gives, an exact maximum-likelihood correction, and E-values for unmeasured
+confounding \citep{VanderWeeleDing2017}.
+
+\draftnote{Expand to a full related-work paragraph per strand only if a journal target needs it.
+The repository's \code{docs/landscape.md} has the longer survey; its secondary sources (press
+releases, abstracts) should be read in full before they are cited here.}

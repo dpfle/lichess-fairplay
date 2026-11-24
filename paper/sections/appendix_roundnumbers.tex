@@ -1,0 +1,63 @@
+\section{Players respond to the rating number: stopping at multiples of 100}
+\label{app:rn}
+
+This appendix supports one premise of the thesis: the displayed rating is not just a technical
+quantity, players react to it. It concerns \emph{session stopping} among established players,
+not new accounts and not retention. It uses only the public dumps (no ban, flag or API data), and
+players are hashed before any analysis. Symbols are renamed from the study's README to avoid
+clashes with the main text: its $r$, $\tau$, $S$, $\theta_o$ are $R$, $m$, $H$, $\psi_o$ here.
+
+\paragraph{Design.} Take a rated lobby or pool game that changes a player's rating by $\Delta$
+($1 \le |\Delta| \le 20$, so mostly established ratings; pre-game ratings between 1400 and 1600
+are excluded because new accounts pile up there). Whether a gain of $\Delta$ carries the rating
+across a threshold $m = 100k + o$ depends only on whether $R \in [m-\Delta, m-1]$. Within strata
+of speed, $\Delta$, game score and threshold, compare crossers with non-crossers whose $R$ lies
+within 25~points of $m$. The identifying assumption is that, without round-number salience, the
+stopping probability is smooth in $R$ over a 50-point window. The outcome $H$ is that the
+player's next game of any speed starts more than a generous game length plus 20~minutes later.
+Rerunning the estimator at every offset $o = 0,\dots,99$ gives an empirical null from the
+offsets whose windows contain no multiple of 100. Every choice was fixed on a 120~MB development
+slice and committed before the held-out September 2026 slice and the October 2026 replication
+were run.
+
+\paragraph{Results.} After a gain that crosses a multiple of 100, the probability of ending the
+session rises by \res{rn.up.sep}~pp in the held-out slice (\res{rn.up.oct}~pp in the
+replication), from a base of \res{rn.up.base}: about \res{rn.up.rel} more stopping. That is
+\res{rn.zup.sep} placebo SDs from the null (placebo SD \res{rn.placebosd.sep}~pp). A loss that drops
+the rating below a multiple of 100 does the opposite (\res{rn.down.sep}~pp): players keep playing,
+as if to get back over. The effect persists at a 6-hour horizon (\res{rn.up6h.sep}~pp on a base of
+\res{rn.up6h.base}), so these are ended sessions, not pauses, and session-final ratings bunch just
+above multiples of 100 (\res{rn.bunch.sep} excess mass in the first 15~points). This is the chess
+version of round-number goals \citep{PopeSimonsohn2011,Allen2017}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Effect of crossing a multiple of 100 on stopping, lobby and pool games. Held-out slice
+(September 2026) and replication (October 2026); base is the counterfactual stop rate of the
+crossers.}
+\label{tab:rn}
+\resulttable{rn_main}{\code{studies/round_numbers/results/<slice>/att_main.csv}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{rn_stop_by_residue}{0.75\linewidth}{\code{studies/round_numbers/results/2026-10/fig1_stop_by_residue.png}}
+\caption{Stop rate by post-game distance to the nearest multiple of 100 (October 2026 slice).}
+\label{fig:rn-residue}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{rn_placebo_offsets}{0.75\linewidth}{\code{studies/round_numbers/results/2026-10/fig2_placebo_offsets.png}}
+\caption{The crossing estimate at every threshold offset $o$; the round-number estimate is far
+outside the placebo offsets.}
+\label{fig:rn-placebo}
+\end{figure}
+
+\paragraph{Caveats.} Slices cover the first days of a month, so the weekday mix is narrow; full
+months are the real check. Stopping is inferred from the gap to the next game, because the PGN
+has no end time. The 20-minute session gap is a convention rather than a blind choice, and a
+sensitivity curve over gaps from 5~minutes to 24~hours is in progress.
+
+\draftnote{Replace the last sentence with the gap-sensitivity result once that run is merged, and
+add its figure if it changes the reading.}

@@ -1,0 +1,68 @@
+\section{Study 1: additional results}
+\label{app:s1}
+
+\begin{table}[htbp]
+\centering\small
+\caption{The pre-registered grid of early window $K$ and eligibility threshold $N$ (R2), with
+$S$ re-measured at game $N$. Odds ratio per game-point, detected cheating (ToS flag).}
+\label{tab:kn}
+\resulttable{s1_kn_grid}{\code{results/study1/robustness.csv} (family R2)}
+\end{table}
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Every pre-registered robustness estimate (R1--R5, R7, R8, R11). R1 rows are per unit
+of their own exposure measure.}
+\label{tab:s1-robustness}
+\resulttable{s1_robustness}{\code{results/study1/robustness.csv}}
+\end{table}
+
+\paragraph{Closed accounts.} A closed account hides its flag. The multinomial model shows whether
+closed accounts pattern with flagged or with clean ones (\cref{tab:s1-multinomial}). The closure
+tipping-point analysis imputes flags for closed and not-returned accounts at $c$ times the
+open-account rate, with slope multiplier $k$ per point of $A$ (\cref{tab:s1-r6}). Recoding every
+closed account as flagged gives an odds ratio of \res{s1.r6.allflagged}, and as clean
+\res{s1.r6.allclean}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Multinomial logit with \code{open_clean} as the reference level (descriptive).}
+\label{tab:s1-multinomial}
+\resulttable{s1_multinomial}{\code{results/study1/multinomial.csv}}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Closure tipping-point grid (R6), 50 imputations per cell.}
+\label{tab:s1-r6}
+\resulttable{s1_r6_closure}{\code{results/study1/r6_closure.csv}}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Exact maximum-likelihood misclassification correction over baseline sensitivity
+$\Se_0$, detection ratio $r$ and false-flag rate $1-\Sp$. Grid points where $\Se_0 r^{A}$
+would exceed 1 are omitted.}
+\label{tab:s1-exact}
+\resulttable{s1_bias_exact}{\code{results/study1/bias_exact.csv}}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Natural-experiment balance (outcome-free): the offsets regressed on the pre-game
+covariates, and the partial $R^2$ of the settled rating.}
+\label{tab:s1-balance}
+\resulttable{s1_ne_balance}{\code{results/study1/ne_balance.csv}}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Secondary, dated detection signal (descriptive only): losses that ended ``Rules
+infraction'' after game $K$, by tertile of $A$ (R10).}
+\label{tab:s1-ri}
+\resulttable{s1_rules_infraction}{\code{results/study1/r10_rules_infraction.csv}}
+\end{table}
+
+\paragraph{Untrusted-pairing component (R11).} A two-component mixture on the residualised
+first-game offset finds a low component with weight \res{s1.mix.weight}, shifted by
+\res{s1.mix.shift}~points, against the $-100$ the untrusted rule predicts.

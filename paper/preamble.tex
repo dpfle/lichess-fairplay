@@ -1,0 +1,79 @@
+% paper/preamble.tex: packages and the placeholder machinery.
+% Results never get typed into the .tex sources. They come from \gendir (default
+% paper/generated/), which paper/R/export_results.R writes from the study outputs.
+% Anything not exported yet shows as a coloured placeholder, so the paper builds
+% at every stage of the project.
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array,longtable,tabularx}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+\providecommand{\gendir}{generated}
+
+% --------------------------------------------------------------------------
+% Exported results.  \resdef{key}{value} is written by export_results.R;
+% \res{key} prints the value, or a red placeholder naming the key.
+\makeatletter
+\newcommand{\resdef}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
+\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\placeholdernum{#1}\fi}
+\newcommand{\ifres}[3]{\ifcsname res@#1\endcsname#2\else#3\fi}
+\makeatother
+\definecolor{phcolor}{RGB}{190,30,45}
+\definecolor{notecolor}{RGB}{20,90,160}
+\newcommand{\placeholdernum}[1]{\textcolor{phcolor}{\fbox{\footnotesize\ttfamily\detokenize{#1}}}}
+
+\InputIfFileExists{\gendir/macros.tex}{}{}
+
+% Tables and figures: input the generated file, or show a sized placeholder box
+% that names the file and the study output it comes from.
+\newcommand{\placeholderbox}[2]{%
+  \noindent\fcolorbox{phcolor}{phcolor!5}{\parbox{0.92\linewidth}{\centering\vspace{#2}%
+    \textcolor{phcolor}{\textbf{Placeholder.}} #1\vspace{#2}}}}
+\newcommand{\resulttable}[2]{%
+  \IfFileExists{\gendir/tables/#1.tex}{\input{\gendir/tables/#1.tex}}%
+    {\placeholderbox{Table \texttt{\detokenize{#1}} is written by \texttt{paper/R/export\_results.R} from #2.}{1.2em}}}
+\newcommand{\resultfigure}[3]{%
+  \IfFileExists{\gendir/figures/#1.pdf}{\includegraphics[width=#2]{\gendir/figures/#1.pdf}}{%
+    \IfFileExists{\gendir/figures/#1.png}{\includegraphics[width=#2]{\gendir/figures/#1.png}}%
+      {\placeholderbox{Figure \texttt{\detokenize{#1}} is copied by \texttt{paper/R/export\_results.R} from #3.}{4em}}}}
+
+% Notes to the author: prose that can only be written once the results are in.
+\newcommand{\draftnote}[1]{\par\noindent\fcolorbox{notecolor}{notecolor!6}{\parbox{0.96\linewidth}{\small
+  \textcolor{notecolor}{\textbf{To write after the results:}} #1}}\par\medskip}
+% \finalversion (set in main.tex) hides the notes; placeholders stay visible regardless.
+\newif\iffinal \finalfalse
+\newcommand{\finalversion}{\finaltrue\renewcommand{\draftnote}[1]{}}
+
+% A layout test with the sim-check outputs must never look like results.
+\ifcsname res@s1.simulated\endcsname
+  \usepackage{draftwatermark}
+  \SetWatermarkText{SIMULATED INPUTS}
+  \SetWatermarkScale{0.55}
+  \SetWatermarkColor[gray]{0.88}
+\fi
+
+% --------------------------------------------------------------------------
+% Notation shortcuts (see the notation table)
+\newcommand{\Ystar}{Y^{\ast}}
+\newcommand{\Se}{\mathrm{Se}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\ZI}{Z^{(1)}}
+\newcommand{\ns}{\operatorname{ns}}
+\newcommand{\logit}{\operatorname{logit}}
+\newcommand{\OR}{\mathrm{OR}}
+\newcommand{\pp}{\,pp}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\repo}[1]{\href{https://github.com/dpfle/lichess-fairplay/blob/master/#1}{\texttt{\detokenize{#1}}}}

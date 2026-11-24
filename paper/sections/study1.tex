@@ -1,0 +1,163 @@
+\section{Study 1: early adversity and detected cheating}
+\label{sec:study1}
+
+\subsection{Exposure}
+\label{sec:s1-exposure}
+
+The exposure is points dropped in the first $K=10$ counted games,
+\[
+  A_i = \sum_{j=1}^{K} (1 - O_{ij}) \in [0, K],
+\]
+so one unit is one extra loss, or two extra draws. It is what the player experiences and it
+needs no model. The obvious alternative, expected minus actual score, has a floor problem in
+exactly the population of interest: a true-900 player displayed at 1500 scores about zero against
+anyone, so their shortfall is \emph{smaller} against stronger opponents, and the measure ranks
+some of the most crushed accounts as the least adverse. It is kept as a secondary measure, with
+the number of losses, the mean opponent rating relative to $S$, and the longest losing streak.
+
+\subsection{Estimand and model}
+\label{sec:s1-design}
+
+A weak player starting at 1500 gets an amount of adversity that is mostly a function of true
+strength. Holding the settled rating $S$ (rating after game $N=20$) fixed removes that part by
+design. What remains is the effect of \emph{extra} adversity among players of the same eventual
+strength: the luck of who they were paired with and how those games went. The primary estimand
+is
+\[
+  \theta = \log \frac{\operatorname{odds}(\Ystar=1 \mid A=a+1, S, X)}{\operatorname{odds}(\Ystar=1 \mid A=a, S, X)},
+\]
+among new rapid accounts that reached $N$ games and are still open at $T$. It is estimated by
+\[
+  \logit P(\Ystar_i=1) = \beta_0 + \theta A_i + \ns(S_i, 4) + \ns(\log \text{activity}_i, 3) + g(X_i),
+\]
+where $g$ collects time control, a cyclic hour-of-day term, weekday, the arena, swiss and
+non-pool shares and cohort month, with spline knots fixed on the eligible cohort before the
+outcome was joined, and HC0 standard errors. The one confirmatory test is
+$H_0\colon \theta \le 0$ against $\theta > 0$ at one-sided $\alpha = 0.025$. Everything else is
+estimation with intervals.
+
+Two things link the estimand to the question. First, every result is about \emph{detected}
+cheating, and the law of total probability over the unobserved $C$ gives
+\begin{equation}
+  P(\Ystar=1 \mid A,S,X) = \Se(A,S,X)\, P(C=1 \mid A,S,X) + \{1-\Sp\}\, P(C=0 \mid A,S,X).
+  \label{eq:misclass}
+\end{equation}
+Second, carrying a within-rating contrast to the policy question (``what if weak players could
+start at 1000?'') needs a \emph{transfer assumption}: a point of adversity has the same effect
+whether it comes from pairing luck or from a starting rating that is too high. We report the
+effect by rating band, since the hypothesis is really about weak players.
+
+\subsection{Natural experiment}
+\label{sec:s1-ne}
+
+Lichess's random pairing rating makes the first opponent's strength partly a lottery. For
+accounts whose first game was a pool game, the first-game offset $\ZI = R^{o}_{i1} - 1500$ is the
+primary instrument; the mean pool offset over the first $K$ games, $Z$, is the sensitivity
+version. We report balance on the pre-game covariates, the first stage, the reduced form, 2SLS on
+the linear-probability scale and a control-function logit. The untrusted-account rule biases this
+analysis \emph{against} the hypothesis: untrusted accounts get weaker opponents and are plausibly
+flagged more often. An exclusion restriction cannot be fully defended here (stronger opponents may
+report more), so the natural experiment supports the primary analysis rather than replacing it.
+
+\subsection{Detection bias}
+\label{sec:s1-bias}
+
+The main threat is that detection depends on the exposure. A player who is crushed and then
+starts winning with an engine makes a sharp break from their own history, which is plausibly what
+an aggregate-based detector picks up; their many recent opponents may also report more. Let
+$\Sp = 1$ and $\Se(A) = \Se_0\, r^{A}$. Because flags are rare, \eqref{eq:misclass} gives
+$\theta_{\text{obs}} \approx \theta_{\text{true}} + \log r$. We report $\theta_{\text{true}}$ over a
+grid of $r$, the tipping points $r^{\ast} = e^{\hat\theta}$ and $r^{\ast}_{\text{CI}} = e^{\hat\theta_{\text{lower}}}$,
+an exact maximum-likelihood correction that allows $\Sp < 1$, and a probabilistic analysis with
+the pre-specified prior $\log r \sim \mathcal N(0, 0.1^2)$.
+
+\subsection{Results}
+\label{sec:s1-results}
+
+\draftnote{One paragraph per table below: the primary estimate and the test decision; the
+risk difference against the base rate; the rating bands (does the effect sit in the lowest
+band, as the hypothesis predicts?); the natural experiment, read with its first-stage $F$; then
+the bias analysis as the headline sentence. Keep ``detected cheating (ToS flag)'' throughout.}
+
+\paragraph{Primary estimate.} Among \res{s1.n} accounts open at $T$, of which \res{s1.events}
+(\res{s1.flagrate}) carry the flag, each extra point dropped in the first 10~games multiplies the
+odds of detected cheating (ToS flag) by \res{s1.or} (95\% CI \res{s1.or.lo} to \res{s1.or.hi}); per
+SD of $A$ the odds ratio is \res{s1.orsd}. $H_0$ is \res{s1.reject} at $\alpha = 0.025$. Moving $A$
+from its 25th to its 75th percentile (\res{s1.a25} to \res{s1.a75} points) changes the
+standardised flag probability from \res{s1.risk25} to \res{s1.risk75}, a difference of
+\res{s1.rd}~pp (\res{s1.rd.lo} to \res{s1.rd.hi}).\footnote{The pre-registered grid of early windows
+and eligibility thresholds, $K \in \{5,10,15\}$ by $N \in \{15,20,30,50\}$ with $N \ge K+5$, gives
+odds ratios from \res{s1.kn.min} to \res{s1.kn.max} across its \res{s1.kn.count} other cells, and
+\res{s1.kn.allabove1} (\cref{tab:kn}). So yes, we checked that too.}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Study~1 primary analysis: detected cheating (ToS flag) and early adversity $A$
+($K=10$, $N=20$). Odds ratios are per game-point, given $S$ and $X$; the risk difference is by
+g-computation with a 2{,}000-resample account bootstrap.}
+\label{tab:s1-primary}
+\resulttable{s1_primary}{\code{results/study1/primary.csv} and \code{gcomp.csv}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{s1_dose_response}{0.7\linewidth}{\code{results/study1/dose_response.png}}
+\caption{Dose--response (exploratory): standardised probability of detected cheating (ToS flag)
+by points dropped in the first 10~games, with a pointwise 95\% band.}
+\label{fig:s1-dose}
+\end{figure}
+
+\paragraph{Who is affected.} \Cref{tab:s1-bands} gives $\theta$ by settled-rating band. In the
+lowest band ($S < 1200$) the odds ratio is \res{s1.band.low.or} \res{s1.band.low.ci}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Effect modification by settled-rating band (pre-specified secondary, not confirmatory).}
+\label{tab:s1-bands}
+\resulttable{s1_effect_mod}{\code{results/study1/effect_mod.csv}}
+\end{table}
+
+\paragraph{Natural experiment.} The first-game offset moves early adversity with a first-stage
+$F$ of \res{s1.ne.f}: each 100~points of $\ZI$ adds \res{s1.ne.fs} points dropped in the first
+10~games. The reduced form, the effect of the offset itself on the log odds of a flag per
+100~points, is \res{s1.ne.rf} \res{s1.ne.rf.ci} (\cref{tab:s1-ne}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Natural experiment (\cref{sec:s1-ne}): first stage, reduced form, 2SLS and control
+function, for the first-game and the mean pool offset.}
+\label{tab:s1-ne}
+\resulttable{s1_natural_experiment}{\code{results/study1/ne_estimates.csv}}
+\end{table}
+
+\paragraph{How large would a detection advantage have to be?} A detection advantage of
+\res{s1.rstariqr}-fold for high- over low-adversity cheaters (the upper against the lower quartile
+of $A$) would fully explain the association; \res{s1.rstarciiqr}-fold would bring its one-sided
+bound to the null. Per point of $A$, the tipping points are $r^{\ast} = \res{s1.rstar}$ and
+$r^{\ast}_{\text{CI}} = \res{s1.rstarci}$. Under the pre-specified prior on $\log r$, the
+bias-adjusted odds ratio is \res{s1.prob.or} (simulation interval \res{s1.prob.lo} to
+\res{s1.prob.hi}). Unmeasured confounding would need an E-value of \res{s1.evalue} per point
+(\res{s1.evalue.lo} for the confidence bound) to explain the estimate away.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Deterministic bias analysis: the odds ratio for \emph{true} cheating implied by each
+detection ratio $r$ (rare-outcome approximation, $\Sp=1$). $r^{\mathrm{IQR}}$ is the same ratio
+between the 75th and 25th percentiles of $A$.}
+\label{tab:s1-bias}
+\resulttable{s1_bias_shift}{\code{results/study1/bias_shift.csv}}
+\end{table}
+
+\paragraph{Robustness.} Across the \res{s1.spec.count} pre-registered variations of exposure,
+window, screens, adjustment and cohort definition (R1--R5, R7, R11), the odds ratio ranges from
+\res{s1.spec.min} to \res{s1.spec.max} (\cref{fig:s1-spec}; full table in \cref{app:s1}).
+Excluding the accounts flagged by the sandbagging screen, the closest threat because the flag
+includes boost marks, gives \res{s1.r4.or} \res{s1.r4.ci}.
+
+\begin{figure}[htbp]
+\centering
+\resultfigure{s1_spec_curve}{0.9\linewidth}{\code{results/study1/spec_curve.png}}
+\caption{Specification curve: every pre-registered robustness estimate, ranked; the primary
+estimate is circled.}
+\label{fig:s1-spec}
+\end{figure}

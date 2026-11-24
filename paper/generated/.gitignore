@@ -1,0 +1,4 @@
+# Written by paper/R/export_results.R; regenerate with `make -C paper export`.
+*
+!.gitignore
+!README.md

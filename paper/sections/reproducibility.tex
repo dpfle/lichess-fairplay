@@ -1,0 +1,36 @@
+\section{Reproducibility and AI assistance}
+\label{sec:repro}
+
+\paragraph{Code and data.} Every number in this paper is written by code in the public repository
+\href{https://github.com/dpfle/lichess-fairplay}{\texttt{dpfle/lichess-fairplay}} and reaches the
+\LaTeX\ source only through \code{paper/R/export_results.R}, which formats the files the study code
+writes and computes no new estimates. The game data are the public Lichess dumps (CC0); the
+outcome is one pull of the public users API, cached to disk. The pipeline records the dump months
+and their SHA-256 hashes, the extractor's git commit, the API pull timestamps, the random seeds and
+the package versions (R \code{sessionInfo()} and Python package versions) next to every output.
+\Cref{tab:inputs} lists the result files this build of the paper read, with their hashes.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Result files read by this build of the paper.}
+\label{tab:inputs}
+\resizebox{\linewidth}{!}{\resulttable{inputs_manifest}{the files it read}}
+\end{table}
+
+\paragraph{Order of work.} Both analysis plans were written and frozen at git tags before any
+outcome was computed. Outcome-free stages (cohort, exposure, covariates, balance checks) were
+inspected first. Study~1's outcome was pulled once, on one date, and Study~2's outcome code
+refuses to run until its plan's tag exists. Every model was run once as specified; deviations
+are listed in \cref{app:deviations}.
+
+\paragraph{AI assistance.} This project was carried out with Claude (Anthropic), working as an
+agent in Claude Code under the author's direction. Claude drafted both analysis plans, proposed the
+designs and the decisions recorded in them, wrote the data pipeline, the estimation code, the
+simulation and this manuscript's skeleton and text, and checked the estimators on simulated data
+with a known truth. The author set the research question and the thesis, reviewed and signed off
+on every pre-registered decision before the plans were frozen, ran the full-scale data processing
+and the outcome pull on the author's own machine, and is responsible for the content. No outcome data was
+shown to the AI before the plans were frozen.
+
+\draftnote{Check the last sentence of the AI paragraph against what actually happened when the
+results were produced, and say who ran the final models.}

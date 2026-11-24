@@ -1,0 +1,71 @@
+\section{Data}
+\label{sec:data}
+
+\subsection{Games}
+\label{sec:data-games}
+
+The games come from the Lichess open database: monthly dumps of every rated standard game, in
+PGN with zstd compression, released under CC0. Each dump is verified against its published
+SHA-256 before use. We read headers only (players, pre-game ratings, rating changes, result, time
+control, event, termination, UTC start time), streamed in one pass per month. Within a dump,
+games are not strictly in time order, so each account's games are sorted on start time and game
+id.
+
+A game \emph{counts} toward an account's sequence $j = 1, 2, \dots$ if it is a completed rated
+rapid game with at least two plies played, and did not end with \code{Termination "Rules
+infraction"}. That termination marks a game ended by Lichess's client-side cheat detection, so
+counting it would leak the outcome into the exposure. Games without a rating change are kept and
+flagged. Games against BOT accounts are dropped.
+
+\subsection{Cohort}
+\label{sec:data-cohort}
+
+The cohort months are 2025-03, 2025-04 and 2025-05, pooled and fixed in advance. All three fall
+under a single pairing regime (after the January 2025 changes), and the last ends about 18~months
+before the outcome pull, which gives detection time to accrue. The pipeline reads the dumps from
+2024-12 to 2025-07: three lookback months to exclude accounts that were already active, and two
+follow-up months to complete each account's first $N$ games.
+
+An account is a \emph{true new rapid account} if it has no rated game in any perf in the three
+lookback months, its first observed rated game is rapid, and that first rapid game starts at
+exactly 1500 with a rating change consistent with RD~500. The users API's \code{createdAt} is not
+used, because it is missing for closed accounts and would select on the outcome. Study~1 then
+requires $N=20$ counted games within the cohort month and the two after it, and excludes accounts
+whose first $K$ games already look engine-like (score $\ge 0.9$, or rating after game $K$
+$\ge 2100$). Study~2 uses the base cohort before the $N$-game requirement, because playing on is its
+outcome. \Cref{tab:flow} gives the counts at each step.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Eligibility flow for Study~1 (outcome-free). Counts per cohort month and pooled.}
+\label{tab:flow}
+\resulttable{s1_flow}{the pipeline's \code{report.md} (\code{fairplay cohort})}
+\end{table}
+
+\subsection{Outcome: the fair-play flag}
+\label{sec:data-outcome}
+
+For Study~1 the outcome comes from one bulk pull of \code{POST /api/users} for every cohort
+account on a single date $T$, with every raw response cached to disk before any analysis. An
+account falls into one of four observed levels: open and clean, open and flagged
+(\code{tosViolation: true}), closed (the flag is hidden), or not returned. The primary
+contrast is flagged against clean among accounts still open at $T$; closed accounts enter through
+a multinomial model and a closure sensitivity analysis (\cref{app:s1}).
+
+\paragraph{Blinding.} Every cohort-side input comes from the dumps and from the game-export
+endpoint, which returns games of closed accounts too and so reveals nothing about the outcome.
+The per-user game endpoint, which returns 404 for closed accounts, is never called on cohort
+accounts. Study~2's outcomes come from the dumps alone, and its code refuses to compute any
+outcome rate until the plan's git tag exists.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Study~1 outcome levels at the pull date $T$, among eligible accounts.}
+\label{tab:outcomes}
+\resulttable{s1_outcomes}{\code{results/study1/outcome_counts.csv}}
+\end{table}
+
+\paragraph{Pre-registration.} Study~1's plan was frozen at git tag \code{prereg-v1.0} (commit
+\code{a9a08ad}, 2026-11-24), and Study~2's at \code{retention-prereg-v1.0} (commit
+\code{e699f3e}), both before any outcome data for the cohort was accessed. Changes after a tag
+appear in \cref{app:deviations}.

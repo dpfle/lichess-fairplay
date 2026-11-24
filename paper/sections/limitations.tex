@@ -1,0 +1,53 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Detection bias.} Study~1 measures \emph{detected} cheating. If crushed cheaters are
+easier to catch, because their improvement is a sharper break from their own history or because
+their many recent opponents report them, the estimate overstates the effect on true cheating by
+roughly $\log r$. The bias analysis (\cref{sec:s1-bias}) makes the size of that threat explicit
+rather than removing it, and the tipping point is the honest headline. Undetected cheaters may
+also differ systematically (more careful, more sparing) and may respond to early defeats
+differently. Early adversity could change \emph{how} someone cheats, and so whether they can be
+caught, separately from whether they cheat at all.
+
+\paragraph{Selection on persistence.}
+\label{sec:lim-persist}
+Study~1 requires 20 rated games, and crushed players quit more: in the calibration sample,
+crushed starters reached 20 games less often. A crushed player who still reaches game~20 is
+therefore selected for persistence ($A \to \text{reach } N \leftarrow U$), and persistence may
+itself change how a player responds to adversity, including whether they cheat. The Study~1
+estimate is an effect \emph{among persisters}. It says nothing directly about the players who
+quit, who are the majority of new accounts. Study~2's landmark estimate $\phi$ has the same
+problem in the opposite direction for retention, and is biased toward no harm; its primary
+estimate $\beta$ starts at game~1 and avoids it.
+
+\paragraph{Choice of windows.} The primary windows ($K=10$, $N=20$) were fixed in advance because
+game~10 is the end of the provisional period and the rating has largely settled by game~20. The
+pre-registered $K \times N$ grid is reported in full in \cref{tab:kn}; a trend in $\hat\theta$
+with $N$ would itself be a sign of selection on persistence.
+
+\paragraph{The flag is wider than engine use, and partly hidden.} The \code{tosViolation} flag
+covers boost marks as well as engine marks, and sandbagging (deliberate early losses followed by a
+climb) looks exactly like ``crushed, then cheated''. The sandbagging screen and its exclusion (R4)
+address this. The flag is invisible for closed accounts, so the primary analysis conditions on
+being open at $T$; the closure tipping-point analysis bounds the consequences. The API gives no
+ban date, so a flag may reflect behaviour long after the first 10~games.
+
+\paragraph{Transfer and extrapolation.} Study~1 identifies the effect of adversity that comes from
+pairing luck among players of the same eventual strength. Applying it to a change of start rule
+assumes that adversity from a badly set start acts the same way. Study~2's randomised range is
+about $\pm 150$~points in a single game; the mismatch a 1500 start creates for a weak player is
+larger and repeated.
+
+\paragraph{Simulation calibrated on persisters.} The self-report simulation is calibrated on the
+214 sampled accounts that reached 20 rated rapid games, which is Study~1's eligible population. The
+fitted strength distribution therefore probably skews strong relative to all newcomers, since
+the weakest players quit before game~20. If a better start keeps more of them playing, the
+benefit is understated. The sample also misses closed accounts (9\% of those sampled), and the
+self-assessment parameters, which drive most of the uncertainty, are assumptions taken from the
+general self-assessment literature rather than from chess data.
+
+\paragraph{Scope.} Retention means rated standard play, not visits or casual games, and removals
+for cheating look like quitting until Study~1's outcome pull is linked (sensitivity S2). All
+estimates concern Lichess rapid in spring 2025 under the 2025 pairing rules; blitz, other periods
+and other platforms' rating systems may differ.

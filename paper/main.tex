@@ -1,0 +1,48 @@
+% paper/main.tex: the write-up of the project's thesis.
+% Build: see paper/README.md (short version: `make -C paper`).
+\documentclass[11pt]{article}
+\input{preamble}
+% \finalversion   % uncomment to hide the blue "to write after the results" notes
+
+\title{Everyone Starts at 1500\\[0.3em]
+  \large Early adversity, detected cheating and retention among new Lichess players}
+\author{David Fleischer}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{center}\small
+\begin{tabular}{ll}
+Study 1 (detected cheating) & \ifres{s1.status}{\res{s1.status}}{\textcolor{phcolor}{results pending}} \\
+Study 2 (retention) & \ifres{ret.status}{\res{ret.status}}{\textcolor{phcolor}{results pending}} \\
+Generated inputs & \ifres{export.time}{exported \res{export.time} at commit \texttt{\res{export.git}}}{\textcolor{phcolor}{not exported yet}} \\
+\end{tabular}
+\end{center}
+
+\input{sections/abstract}
+
+\tableofcontents
+\clearpage
+
+\input{sections/notation}
+\input{sections/introduction}
+\input{sections/setting}
+\input{sections/data}
+\input{sections/study1}
+\input{sections/study2}
+\input{sections/selfreport}
+\input{sections/discussion}
+\input{sections/limitations}
+\input{sections/reproducibility}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix_roundnumbers}
+\input{sections/appendix_study1}
+\input{sections/appendix_study2}
+\input{sections/appendix_deviations}
+
+\end{document}
