@@ -44,8 +44,8 @@ Look up any symbol here first. The definitions aim to make the equations readabl
 | $\bar A$ | Cohort mean of $A$ | §9 (R6) |
 | $S_i$ | **Settled rating**: rapid rating after game $N$; a proxy for true skill | §5 |
 | $X_i$ | All other adjustment covariates: 30-day activity, time control, hour and weekday of game 1, arena, swiss and non-pool shares, cohort month | §5 |
-| $C_i$ | **True cheating** indicator (1 = the account cheated). Never observed | §1 |
-| $Y^{\ast}_i$ | **Observed outcome**: 1 if the account carries the `tosViolation` flag at $T$. It is an error-prone measurement of $C_i$, and it can be seen only for accounts still open at $T$ | §1, §6 |
+| $C_i$ | **True cheating** indicator (1 = the account cheated). Never observed. This is the ground truth: $P(C=1 \mid \cdot)$ is the quantity we would like to know | §1 |
+| $Y^{\ast}_i$ | **Observed outcome**: 1 if the account carries the `tosViolation` flag at $T$. It is an error-prone measurement of $C_i$, and it can be seen only for accounts still open at $T$. *(Star convention, as in the misclassification literature: the star marks the **observed surrogate**, not the truth. So $P(Y^{\ast}=1 \mid \cdot)$ is the rate of observed flags, the thing we can estimate, and $P(C=1 \mid \cdot)$ is the ground truth. Every equation with $Y^{\ast}$ is about detection, and $\mathrm{Se}$ and $\mathrm{Sp}$ connect the two.)* | §1, §6 |
 | $Y^{RI}_i$ | 1 if the account lost a game that ended "Rules infraction" after game $K$ (descriptive only) | §6.2 |
 | $Z_i$, $Z^{(1)}_i$ | Pairing offset (opponent rating minus own rating): averaged over the first $K$ pool games, and in game 1 only. This is the natural-experiment variable | §4, §7 |
 | $J_i$, $\Pi_i$ | Engine substudy: change in top-1 engine match rate from the early window (E) to the later window (L); and an indicator that the later-window match rate exceeds the 99th percentile of rating-matched opponents | §11 |
@@ -383,6 +383,7 @@ The opponents are the reference group, as in the single-account study.
 |---|---|---|---|---|
 | 2026-11-24 | §1, 3.2, 7, 8.5, 9–11 | **Typographical erratum, rendering only; meaning unchanged.** Changed LaTeX that GitHub's math renderer mangles, because Markdown consumes the backslash before punctuation, or reads `*` as emphasis: `\{ \}` became `\lbrace \rbrace`, `\,` became `\thinspace`, `\;` became `\ `, `^*` became `^{\ast}`, and the §8.5 column headers `0.5\%`/`2\%` became `0.005`/`0.02`. Reported by David. | Display bug | No (no cohort outcome data accessed) |
 | 2026-11-24 | new §0, §1 | **Clarification, presentation only; design unchanged.** Added a §0 notation table that defines every symbol, with explicit definitions of $\mathrm{Se}$ and $\mathrm{Sp}$ and the total-probability identity behind the §1 equation. Removed the leftover spacing commands around "+" in the §1 equation. Requested by David. | Readability | No (no cohort outcome data accessed) |
+| 2026-11-24 | §0 | **Clarification, presentation only.** Added a note on the star convention ($Y^{\ast}$ is observed, $C$ is the truth). Requested by David. | Readability | No (no cohort outcome data accessed) |
 
 ## 16. Caveats for the write-up
 
