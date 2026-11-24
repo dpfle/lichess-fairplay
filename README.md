@@ -2,6 +2,7 @@
 
 | Path | What |
 |---|---|
+| [`docs/analysis_plan.md`](docs/analysis_plan.md) | Study 1 pre-registered analysis plan (v1.0, frozen) |
 | [`docs/data_facts.md`](docs/data_facts.md) | Verified facts about the dumps, the users API and the rating system |
 | [`docs/landscape.md`](docs/landscape.md) | Research landscape for Lichess fair play |
 | [`docs/prevention_valuation.md`](docs/prevention_valuation.md) | Why prevention vs detection matters, with sourced figures ([`R/prevention_calculator.R`](R/prevention_calculator.R)) |
