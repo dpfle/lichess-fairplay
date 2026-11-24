@@ -6,6 +6,7 @@ Stages: **WRANGLE** = data processing (outcome-free unless marked), **DESCRIBE**
 | Path | Stage | What |
 |---|---|---|
 | [`docs/analysis_plan.md`](docs/analysis_plan.md) | spec for all stages | Study 1 pre-registered analysis plan (v1.0, frozen) |
+| [`studies/retention/`](studies/retention/README.md) | spec + WRANGLE, DESCRIBE, INFER | Study 2: does early adversity reduce retention? Pre-registered plan ([`analysis_plan.md`](studies/retention/analysis_plan.md)) and its R/DuckDB code |
 | [`docs/data_facts.md`](docs/data_facts.md) | WRANGLE (reference) | Verified facts about the dumps, the users API and the rating system |
 | [`docs/landscape.md`](docs/landscape.md) | none (background) | Research landscape for Lichess fair play |
 | [`docs/prevention_valuation.md`](docs/prevention_valuation.md) | none (background) | Why prevention vs detection matters, with sourced figures ([`R/prevention_calculator.R`](R/prevention_calculator.R)) |

@@ -258,7 +258,7 @@ Translate the per-game effects into the policy contrast "start at 1500" against 
 | S1 | Fit a two-component mixture to $Z^{(1)}$ given $W$; repeat §6.2 excluding accounts with high posterior membership in a component shifted by about −100 points | Untrusted-user pairing rule: untrusted accounts get easier first opponents and may churn differently, violating independence. Direction unknown |
 | S2 | **Bans as a competing exit.** Accounts closed or marked by Lichess stop appearing in the pool or the dumps, and Study 1's hypothesis is that adversity causes cheating. After Study 1's outcome pull at $T$, re-estimate excluding `open_tos`, `closed` and `not_returned` accounts, and report the share of inactive accounts in those groups by $Z^{(1)}$ quintile | Separates quitting from being removed. `closed` also includes players who closed their own account, which is real churn, so the exclusion is a bound, not a correction. Until the pull, the primary result is labelled as including removals |
 | S3 | $Y^{30}_{\text{rapid}}$ (rapid games only) | Speed switching |
-| S4 | No covariates; and $W$ replaced by fixed effects for each time control × hour × date cell | Randomisation check: the estimate should barely move |
+| S4 | No covariates; and $W$ replaced by fixed effects for each time control × UTC hour × date × colour cell (absorbed by within-cell demeaning, HC1 errors with the cells counted in the degrees of freedom) | Randomisation check: the estimate should barely move |
 | S5 | Include non-pool first games, with event kind interacted with $Z^{(1)}$ | Generalisation beyond the pool |
 | S6 | Landmark: exclude Study 1 sandbagging-flagged accounts; drop the reverse-causation exclusion; landmark limits 7 and 21 days; $K \in \lbrace 5, 15 \rbrace$ | Landmark choices |
 | S7 | Exclude accounts whose first game lacks a RatingDiff (`start_status = no_diff`) | Start check |
@@ -313,7 +313,8 @@ Adopted by Claude under David's delegation on 2026-11-24; David may change any b
 
 | Date | Change | Reason |
 |---|---|---|
-| 2026-11-24 | v1.0 drafted | — |
+| 2026-11-24 | v1.0 drafted (PR #22) | — |
+| 2026-11-24 | S4 cell definition made precise (colour added to the cell; estimator stated). Code in `studies/retention/` implements the plan; the tag covers plan and code | Implementation, before any outcome was computed |
 
 ### 13.2 Amendments after `retention-prereg-v1.0`
 
