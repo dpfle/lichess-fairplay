@@ -35,6 +35,7 @@ Where the study outputs live is set in the `Makefile` and can be overridden:
 | `RETENTION` | `data/retention/cohort_2025-03_05` | `studies/retention/R/02_describe.R`, `03_infer.R` |
 | `SELFREPORT` | `studies/self_report_start/results` | committed (PR 25) |
 | `ROUNDS` | `studies/round_numbers/results` | committed (PR 26) |
+| `PRECISION` | `studies/precision/results` | committed (`studies/precision/R/precision.R`, `cells.R`) |
 
 For example `make -C paper STUDY1=results/study1_T`. Today the self-report and round-number
 parts fill in; Study 1 and Study 2 stay placeholders until their INFER runs exist.

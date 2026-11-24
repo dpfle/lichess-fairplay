@@ -1,0 +1,13 @@
+{
+  "stage": "DESCRIBE (outcome-free: PGN headers only; Termination not used)",
+  "source": "https://database.lichess.org/standard/lichess_db_standard_rated_2025-06.pgn.zst",
+  "byte_range": "0-1951166463",
+  "sha256_of_bytes_read": "375d681dddebfadb1339b59692e1be5096c3e01282de48fe64c636c5c7f90ad9",
+  "games_parsed": 5976993,
+  "first_game_ts": "2025-06-01 00:00:00",
+  "last_game_ts": "2025-06-02 22:45:24",
+  "extractor": "pipeline/fairplay/pgn_headers.awk (plies=none, final=0), mawk, LC_ALL=C, sorted on ts then game_id",
+  "classifier": "studies/precision/tc_share.awk, entry=12 h, follow=34 h, fresh = first rated game in a perf at 1500 with |RatingDiff| >= 100",
+  "run_date": "2026-11-24",
+  "why_2025_06": "out of cohort; already excluded from the cohort because the plan checks saw its closure status"
+}

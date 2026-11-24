@@ -17,6 +17,7 @@
 #     --retention   data/retention/cohort_2025-03_05 \
 #     --selfreport  studies/self_report_start/results \
 #     --rounds      studies/round_numbers/results \
+#     --precision   studies/precision/results \
 #     --out         paper/generated
 #
 # Base R only; jsonlite is used if installed (round-number placebo and bunching numbers).
@@ -30,7 +31,8 @@ parse_args <- function(a = commandArgs(trailingOnly = TRUE)) {
   o <- list(study1 = "results/study1", study1_run = "data/study1/cohort_2025-03_05",
             retention = "data/retention/cohort_2025-03_05",
             selfreport = "studies/self_report_start/results",
-            rounds = "studies/round_numbers/results", out = "paper/generated")
+            rounds = "studies/round_numbers/results", precision = "studies/precision/results",
+            out = "paper/generated")
   i <- 1
   while (i <= length(a)) {
     k <- gsub("-", "_", sub("^--", "", a[i]))
@@ -562,6 +564,106 @@ export_rounds <- function(dir, out, heldout = "2026-09", repl = "2026-10") {
 }
 
 # --------------------------------------------------------------------------- #
+# Study 1 precision analysis (studies/precision/results; design stage, outcome-free)
+
+export_precision <- function(dir, out) {
+  G <- rd(dir, "precision_grid.csv"); MC <- rd(dir, "mc_summary.csv")
+  if (is.null(G)) { message("precision: nothing in ", dir); return(invisible()) }
+  section("Study 1 precision analysis (outcome-free design stage)")
+  IN <- rd(dir, "inputs.csv"); BR <- rd(dir, "base_rate.csv"); SS <- rd(dir, "sim_summary.csv")
+  IV <- rd(dir, "iv_months_needed.csv")
+  g <- function(m, p, col) G[G$months == m & abs(G$p - p) < 1e-9, col]
+  inp <- function(k) as.numeric(IN$value[IN$name == k])
+  def("prec.nmonth.lo", int(inp("n_month_lo"))); def("prec.nmonth.hi", int(inp("n_month_hi")))
+  def("prec.open", pct(inp("open_share"), 0))
+  def("prec.n.one", int(g(1, .01, "n"))); def("prec.n.three", int(signif(g(3, .01, "n"), 2)))
+  def("prec.n.twelve", int(g(12, .01, "n")))
+  if (!is.null(BR)) {
+    b <- setNames(BR$value, BR$quantity)
+    def("prec.pobs", pct(b[["p_open_flag_2025_06"]], 1))
+    def("prec.pobs.ci", ci(b[["ci_lo"]], b[["ci_hi"]], 1, pct))
+  }
+  for (p in c(.005, .01, .02)) {
+    k <- c("0.005" = "half", "0.01" = "one", "0.02" = "two")[[as.character(p)]]
+    def(paste0("prec.mde.three.p", k), num(g(3, p, "mde_OR")))
+  }
+  def("prec.mde.three.pone.lo", num(g(3, .01, "mde_OR_nlo")))
+  def("prec.mde.one.pone", num(g(1, .01, "mde_OR"))); def("prec.mde.twelve.pone", num(g(12, .01, "mde_OR")))
+  def("prec.ci.three.pone", num(g(3, .01, "ci_factor_OR"), 3))
+  def("prec.mdeiqr.three.pone", num(g(3, .01, "mde_OR_IQR")))
+  def("prec.power.three.phalf", pct(g(3, .005, "power_OR110"), 0))
+  def("prec.power.three.pone", pct(g(3, .01, "power_OR110"), 0))
+  for (m in c(1, 3, 12)) {
+    k <- c("1" = "one", "3" = "three", "12" = "twelve")[[as.character(m)]]
+    def(paste0("prec.hwtot.", k, ".pone"), num(g(m, .01, "halfwidth_total_prior"), 3))
+    def(paste0("prec.hw.", k, ".pone"), num(g(m, .01, "halfwidth_logOR"), 3))
+  }
+  def("prec.hwtot.gain", pct(1 - g(12, .01, "halfwidth_total_prior") / g(3, .01, "halfwidth_total_prior"), 0))
+  def("prec.ivmde.three.pone", num(g(3, .01, "mde_OR_iv"))); def("prec.ivmde.twelve.pone", num(g(12, .01, "mde_OR_iv")))
+  def("prec.ivf.three", int(signif(g(3, .01, "first_stage_F"), 2)))
+  if (!is.null(IV)) def("prec.ivmonths.pone", int(IV$iv_months_for_OR110[abs(IV$p - .01) < 1e-9]))
+  if (!is.null(SS)) {
+    s <- setNames(SS$value, SS$quantity)
+    def("prec.pi", num(s[["first_stage_pi_per100"]])); def("prec.iqra", num(s[["iqr_A10"]], 1))
+  }
+  if (!is.null(MC)) {
+    m <- function(meth, r, col) MC[MC$method == meth & abs(MC$r - r) < 1e-9, col]
+    def("prec.mc.reps", int(MC$reps[1]))
+    def("prec.mc.ml.ratio", num(max(MC$sd_ratio_vs_uncorrected[MC$method == "exact ML (Se known)"]), 2))
+    def("prec.mc.w.ratio", num(m("weight 1/Se", 1.2, "sd_ratio_vs_uncorrected"), 2))
+    def("prec.mc.se.ratio", num(m("uncorrected", 1, "mean_se") / m("uncorrected", 1, "emp_sd"), 2))
+    def("prec.mc.iv.ratio", num(m("IV (reduced form / first stage)", 1, "emp_sd") / m("uncorrected", 1, "emp_sd"), 1))
+  }
+  CE <- rd(dir, "cells.csv")
+  if (!is.null(CE)) {
+    ce <- function(p, k, col) CE[abs(CE$p - p) < 1e-9 & CE$cells == k, col]
+    def("prec.cells.phalf", int(ce(.005, 1, "max_equal_cells_estimable")))
+    def("prec.cells.pone", int(ce(.01, 1, "max_equal_cells_estimable")))
+    def("prec.cells.ptwo", int(ce(.02, 1, "max_equal_cells_estimable")))
+    kmax <- max(CE$cells)
+    def("prec.cross.cells", int(kmax))
+    def("prec.cross.events", int(ce(.01, kmax, "events_per_cell"))); def("prec.cross.se", num(ce(.01, kmax, "se_cell")))
+    def("prec.diff.third.se", num(ce(.01, 3, "se_diff_two_cells")))
+    def("prec.minshare.pone", pct((ce(.01, 1, "se_cell") / 0.10)^2, 0))   # smallest level share with SE <= 0.10
+    used("precision", dir, "cells.csv")
+  }
+  tcp <- file.path(dir, "tc_share_2025-06.tsv")
+  if (file.exists(tcp)) {
+    TC <- utils::read.delim(tcp, stringsAsFactors = FALSE)
+    share <- function(col, perf) TC[[col]][TC$perf == perf] / sum(TC[[col]])
+    def("prec.tc.n", int(sum(TC$new_accounts_first_game)))
+    def("prec.tc.n.ten", int(sum(TC$reach10_same_perf))); def("prec.tc.n.twenty", int(sum(TC$reach20_same_perf)))
+    for (pf in c("Rapid", "Blitz", "Bullet", "Classical")) {
+      k <- tolower(pf)
+      def(paste0("prec.tc.first.", k), pct(share("new_accounts_first_game", pf), 0))
+      def(paste0("prec.tc.ten.", k), pct(share("reach10_same_perf", pf), 0))
+      def(paste0("prec.tc.twenty.", k), pct(share("reach20_same_perf", pf), 0))
+      def(paste0("prec.tc.games.", k), pct(share("games_in_slice", pf), 0))
+    }
+    used("precision", dir, c("tc_share_2025-06.tsv", "tc_share_2025-06_manifest.json"))
+  }
+  RC <- rd(dir, "rating_change.csv")
+  if (!is.null(RC)) {
+    rc <- setNames(RC$value, RC$quantity)
+    def("prec.rc.cor", num(-rc[["cor_delta10_A10"]]))     # sign: rating LOST vs points dropped
+    def("prec.rc.mde.pone", num(rc[["mde_b_pone_per100"]])); def("prec.rc.mde.phalf", num(rc[["mde_b_phalf_per100"]]))
+    def("prec.rc.sd", num(rc[["sd_delta10_given_A_S20"]], 1))
+    used("precision", dir, "rating_change.csv")
+  }
+  rows <- G[abs(G$p - .01) < 1e-9, ]
+  rows <- rows[order(rows$months), ]
+  mde_at <- function(p) sapply(rows$months, function(mm) num(g(mm, p, "mde_OR")))
+  write_tabular(data.frame(int(rows$months), int(rows$n), mde_at(.005), mde_at(.01), mde_at(.02),
+                           num(rows$mde_OR_iv), num(rows$halfwidth_logOR, 3), num(rows$halfwidth_total_prior, 3)),
+                tab_path(out, "prec_months"), align = "rrrrrrrr",
+                header = c("Months", "$n$ open", "$p=0.5\\%$", "$p=1\\%$", "$p=2\\%$", "IV, $p=1\\%$",
+                           "$\\pm$ random", "$\\pm$ with prior"))
+  used("precision", dir, c("inputs.csv", "base_rate.csv", "sim_summary.csv", "precision_grid.csv",
+                           "iv_months_needed.csv", "mc_summary.csv"))
+  message("precision: ", dir)
+}
+
+# --------------------------------------------------------------------------- #
 
 main <- function() {
   o <- parse_args()
@@ -572,6 +674,7 @@ main <- function() {
   export_retention(o$retention, o$out)
   export_selfreport(o$selfreport, o$out)
   export_rounds(o$rounds, o$out)
+  export_precision(o$precision, o$out)
   git <- tryCatch(system2("git", c("rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE), error = function(e) "")
   hdr <- c(sprintf("%% generated by paper/R/export_results.R on %s; do not edit", format(Sys.time(), tz = "UTC", usetz = TRUE)),
            sprintf("\\resdef{export.time}{%s}", format(Sys.time(), "%Y-%m-%d %H:%M UTC", tz = "UTC")),

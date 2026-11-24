@@ -17,6 +17,26 @@ infraction"}. That termination marks a game ended by Lichess's client-side cheat
 counting it would leak the outcome into the exposure. Games without a rating change are kept and
 flagged. Games against BOT accounts are dropped.
 
+\paragraph{Why rapid.}
+\label{sec:data-rapid}
+The design brief named rapid, and the plan adopted it without giving a reason, so we checked
+whether rapid is where new accounts play. The check used only headers, from the first 47~hours of
+the 2025-06 dump, which lies outside the cohort. Call an account likely new if every perf it plays
+there is fresh: its first rated game in that perf starts at 1500 and moves the rating by at least
+100~points. Of \res{prec.tc.n} such accounts that first appeared in the first 12~hours,
+\res{prec.tc.first.rapid} played their first rated game in rapid, \res{prec.tc.first.blitz} in
+blitz, \res{prec.tc.first.bullet} in bullet and \res{prec.tc.first.classical} in classical. So
+rapid is the commonest first pool, narrowly, even though it carries only \res{prec.tc.games.rapid}
+of all rated games (blitz \res{prec.tc.games.blitz}, bullet \res{prec.tc.games.bullet}). The
+picture changes for newcomers who keep playing. Among the \res{prec.tc.n.ten} who played 10~games
+in their first pool within 34~hours, \res{prec.tc.ten.blitz} were in blitz and
+\res{prec.tc.ten.rapid} in rapid. At 20~games the shares are \res{prec.tc.twenty.blitz} blitz,
+\res{prec.tc.twenty.bullet} bullet and \res{prec.tc.twenty.rapid} rapid. A 34-hour horizon
+favours fast time controls, so this does not settle which pool keeps more newcomers over the
+plan's two months. Rapid is thus a defensible first pick, as the most common first pool, but not
+the most-played one. Because the cohort requires a rapid first game, it covers only that share of
+new accounts. Blitz-first accounts are the natural pre-registered replication.
+
 \subsection{Cohort}
 \label{sec:data-cohort}
 
@@ -35,6 +55,7 @@ whose first $K$ games already look engine-like (score $\ge 0.9$, or rating after
 $\ge 2100$). Study~2 uses the base cohort before the $N$-game requirement, because playing on is its
 outcome. \Cref{tab:flow} gives the counts at each step.
 
+
 \begin{table}[htbp]
 \centering\small
 \caption{Eligibility flow for Study~1 (outcome-free). Counts per cohort month and pooled.}
@@ -42,11 +63,65 @@ outcome. \Cref{tab:flow} gives the counts at each step.
 \resulttable{s1_flow}{the pipeline's \code{report.md} (\code{fairplay cohort})}
 \end{table}
 
+\paragraph{Why three months.}
+\label{sec:data-window}
+Three constraints fix the window, and an outcome-free precision analysis (\cref{tab:precision};
+code and inputs in \code{studies/precision}) shows that adding months would not change what
+Study~1 can conclude. First, every cohort month must come after the January 2025 pairing changes
+(a virtual 1450 for the first pool game from 2025-01-17, and lower pairing for ``untrusted'' new
+accounts from 2025-01-22), so that the exposure and the natural experiment come from one pairing
+rule; earlier months would mix regimes. Second, the window ends in 2025-05, which leaves about
+18~months for detection to accrue before $T$, and 2025-06 cannot be used because its closure
+status was seen in the plan checks. Third, precision. The plan checks project
+\res{prec.nmonth.lo} to \res{prec.nmonth.hi} eligible accounts a month; after the
+reverse-causation exclusion and the \res{prec.open} expected to be open at $T$, three months give
+about \res{prec.n.three} accounts in the primary model. Among open 2025-06 starters, outside the
+cohort, \res{prec.pobs} were flagged (exact 95\% interval
+\res{prec.pobs.ci}). At an observed flag rate of 1\%, the
+minimum detectable odds ratio is \res{prec.mde.three.pone} per game-point (80\% power,
+one-sided $\alpha = 0.025$), or \res{prec.mdeiqr.three.pone} across the interquartile range of
+$A$ (\res{prec.iqra} points); at 0.5\% it is \res{prec.mde.three.phalf}. An odds ratio of 1.10 per point
+is detected with \res{prec.power.three.pone} power at a 1\% flag rate and
+\res{prec.power.three.phalf} at 0.5\%.
+
+Beyond three months, sampling error stops being the binding constraint. With the pre-specified
+prior $\log r \sim \mathcal N(0, 0.1^2)$ (\cref{sec:s1-bias}), the 95\% half-width of the
+bias-adjusted interval for $\theta$ is \res{prec.hwtot.three.pone} on the log-odds scale at three
+months, against \res{prec.hw.three.pone} from sampling alone; twelve months would narrow it by
+only \res{prec.hwtot.gain}, to \res{prec.hwtot.twelve.pone}. That uncertainty is about detection,
+and more months of the same kind of data do not reduce it; the plan's engine-proxy substudy (plan \S11), which
+estimates $r$ directly, is what can narrow it. The deterministic correction shifts $\hat\theta$ by $\log r$ without
+widening its interval, and in a Monte Carlo check (\res{prec.mc.reps} replicates, calibrated
+pairing simulator) the exact maximum-likelihood correction widened the sampling SD by a factor of
+at most \res{prec.mc.ml.ratio}. The natural experiment is the exception: with a simulated first
+stage of \res{prec.pi} game-points per 100~points of first-game offset (first-stage $F$ about
+\res{prec.ivf.three}), its minimum detectable odds ratio is \res{prec.ivmde.three.pone} at three
+months and \res{prec.ivmde.twelve.pone} at twelve, and detecting 1.10 would take about
+\res{prec.ivmonths.pone} months. It is a check on direction at any window we could use, which is how
+the plan treats it; in the simulation it also absorbed the detection bias $\log r$, as the primary
+estimate does, so it is no remedy for that. Whether the result generalises is a question for a separately pre-registered
+replication on a later cohort window, not for a longer one.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Study~1 precision by number of cohort months (design stage; no outcome data). $p$ is
+the observed flag rate among open accounts. Columns 3--6 give the minimum detectable odds ratio
+per game-point of $A$ at 80\% power and one-sided $\alpha = 0.025$, for the primary model and for
+the natural experiment. The last two columns give the 95\% half-width of $\hat\theta$ on the
+log-odds scale at $p = 1\%$, from sampling alone and with the prior $\log r \sim \mathcal N(0,
+0.1^2)$ of the probabilistic bias analysis. Rare-outcome information approximation with $\sigma_{A
+\mid S} = 1.38$, checked by simulation.}
+\label{tab:precision}
+\resulttable{prec_months}{\code{studies/precision/results/precision_grid.csv}}
+\end{table}
+
 \subsection{Outcome: the fair-play flag}
 \label{sec:data-outcome}
 
 For Study~1 the outcome comes from one bulk pull of \code{POST /api/users} for every cohort
-account on a single date $T$, with every raw response cached to disk before any analysis. An
+account on a single date, $T$ = 2026-12-01, fixed by amendment before any pull (a second pull at
+$T$ + 3 months shows detection lag). Since the API gives no ban date, ``later caught cheating''
+means flagged by $T$. Every raw response is cached to disk before any analysis. An
 account falls into one of four observed levels: open and clean, open and flagged
 (\code{tosViolation: true}), closed (the flag is hidden), or not returned. The primary
 contrast is flagged against clean among accounts still open at $T$; closed accounts enter through

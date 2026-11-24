@@ -14,6 +14,16 @@ exactly the population of interest: a true-900 player displayed at 1500 scores a
 anyone, so their shortfall is \emph{smaller} against stronger opponents, and the measure ranks
 some of the most crushed accounts as the least adverse. It is kept as a secondary measure, with
 the number of losses, the mean opponent rating relative to $S$, and the longest losing streak.
+A secondary exposure added by a pre-outcome amendment is the rating lost over the first $K$ games,
+$A^{(r)}$, because a large red loss on screen is salient in its own right. It is estimated both
+alone and given $A$. Given $A$ and $S$, it varies with who the opponents were, which is partly
+random pairing, and with the order of results. In the calibrated simulator it correlates
+\res{prec.rc.cor} with $A$, but enough variation remains for an MDE of \res{prec.rc.mde.pone} per
+100~points at a 1\% flag rate (\res{prec.rc.mde.phalf} at 0.5\%).
+The two exposures stand for distinct mechanisms, how often a newcomer loses and how large the
+displayed loss is, and they point to different fixes: better initial matching, such as a
+self-reported start, for the first, and how provisional ratings and their changes are displayed
+for the second. Both are reported with intervals, and neither is picked as the winner.
 
 \subsection{Estimand and model}
 \label{sec:s1-design}
@@ -70,6 +80,27 @@ $\theta_{\text{obs}} \approx \theta_{\text{true}} + \log r$. We report $\theta_{
 grid of $r$, the tipping points $r^{\ast} = e^{\hat\theta}$ and $r^{\ast}_{\text{CI}} = e^{\hat\theta_{\text{lower}}}$,
 an exact maximum-likelihood correction that allows $\Sp < 1$, and a probabilistic analysis with
 the pre-specified prior $\log r \sim \mathcal N(0, 0.1^2)$.
+
+\subsection{Heterogeneity}
+\label{sec:s1-het}
+
+A pre-specified secondary analysis, added to the plan by a dated amendment before any outcome
+was computed (plan \S8.6), asks whether the effect differs by settled rating band, time
+control, likely untrusted status (from the mixture model of the natural experiment) and the
+return gap after game~$K$. A hierarchical logit gives each moderator level its own slope
+$\theta_{m,\ell} = \theta + b_{m,\ell}$, with $b_{m,\ell} \sim \mathcal N(0, \omega_m^2)$, plus a
+partially pooled slope for each cell of the full cross. The return gap comes after the exposure,
+so its levels describe heterogeneity rather than causal moderation. On the precision analysis
+(\cref{sec:data-window}), at a 1\% flag rate about \res{prec.cells.pone} equal cells can be
+estimated on their own to within the uncertainty about $\log r$ (\res{prec.cells.phalf} at 0.5\%,
+\res{prec.cells.ptwo} at 2\%). A level qualifies if it holds at least
+\res{prec.minshare.pone} of the cohort, which every main-effect level should, except perhaps the
+likely-untrusted one (its share is unpublished). The \res{prec.cross.cells}
+cells of the full cross, with about \res{prec.cross.events} flags each, are estimated only
+through pooling. The plan fixes in advance when a heterogeneous effect may lead the write-up:
+the posterior must favour $\omega_m > 0.05$ with probability at least 0.9, the fixed-interaction
+test for that moderator must pass at $0.05/4$, and at least one level's interval must exclude
+zero.
 
 \subsection{Results}
 \label{sec:s1-results}

@@ -2,6 +2,8 @@
 
 **Question.** Does a rough start on a new Lichess account (everyone starts at 1500) raise the probability that the account is later caught cheating?
 
+*"Later" (clarification added 2026-11-24, §15.2):* the account carries the `tosViolation` flag at the single outcome pull date $T$ (fixed at 2026-12-01 by amendment), about 18 months after the last cohort month. The API gives no ban date, so this means "flagged at some point before $T$" (§1, §5 "Fixed follow-up", §6).
+
 | | |
 |---|---|
 | Version | **1.0, frozen 2026-11-24** (git tag `prereg-v1.0`) |
@@ -34,6 +36,7 @@
   - [8.3 Dose–response (exploratory)](#83-doseresponse-exploratory)
   - [8.4 Effect modification (pre-specified secondary)](#84-effect-modification-pre-specified-secondary)
   - [8.5 Precision (illustrative; base rates are assumptions, not data)](#85-precision-illustrative-base-rates-are-assumptions-not-data)
+  - [8.6 Heterogeneity (pre-specified secondary; added by amendment 2026-11-24)](#86-heterogeneity-pre-specified-secondary-added-by-amendment-2026-11-24)
 - [9. Robustness and sensitivity (all reported, none confirmatory)](#9-robustness-and-sensitivity-all-reported-none-confirmatory)
 - [10. Quantitative bias analysis: detection that depends on exposure](#10-quantitative-bias-analysis-detection-that-depends-on-exposure)
 - [11. Engine-proxy substudy (small subsample)](#11-engine-proxy-substudy-small-subsample)
@@ -57,7 +60,7 @@ Look up any symbol here first. The definitions aim to make the equations readabl
 | $K$ | Length of the "early" window: the first $K$ counted games (primary $K=10$) | §4 |
 | $N$ | Minimum number of counted games for inclusion; settled rating is read at game $N$ (primary $N=20$) | §3.4, §5 |
 | $M$ | Cohort month (2025-03, 2025-04 or 2025-05) | §3.3 |
-| $T$ | Date of the outcome pull from the users API | §1, §6 |
+| $T$ | **Date of the ban-status pull**: the single bulk users-API lookup of every cohort account, which records flagged, closed or clean. Fixed at 2026-12-01 (amendment 2026-11-24); if the pull slips, $T$ is the actual date, recorded in the pull manifest | §1, §6, §12 |
 | $n$ | Number of eligible accounts | §8.5 |
 
 **Game-level quantities (from PGN headers)**
@@ -74,6 +77,7 @@ Look up any symbol here first. The definitions aim to make the equations readabl
 |---|---|---|
 | $A_i$ | **Exposure: early adversity** = points dropped in the first $K$ games, $\sum_{j \le K} (1 - O_{ij})$. One unit is one extra loss | §4 |
 | $A^{(a)}, A^{(b)}, A^{(c)}, A^{(s)}$ | Secondary adversity measures: expected minus actual score; number of losses; mean opponent rating minus $S$; longest losing streak | §4 |
+| $A^{(r)}$ | Secondary (amendment 2026-11-24): rating lost over the first $K$ games, $1500 - R^{+}_{iK}$, in hundreds of points | §4 |
 | $\bar A$ | Cohort mean of $A$ | §9 (R6) |
 | $S_i$ | **Settled rating**: rapid rating after game $N$; a proxy for true skill | §5 |
 | $X_i$ | All other adjustment covariates: 30-day activity, time control, hour and weekday of game 1, arena, swiss and non-pool shares, cohort month | §5 |
@@ -114,6 +118,10 @@ $$
 | $p$, $\hat p_{\text{open}}(A)$ | Base rate of flags (assumed, for the precision table); fitted flag probability among open accounts | §8.5, §9 |
 | $\sigma_{A \mid S}$ | Standard deviation of $A$ given $S$ (1.38 at $K=10$) | §8.5 |
 | IQR | Interquartile range of $A$; $r^{\text{IQR}}$ is the detection ratio between the 75th and 25th percentiles | §10 |
+| $m$, $\ell_m(i)$ | A heterogeneity moderator (band, time control, trust, return gap) and account $i$'s level of it | §8.6 |
+| $b_{m,\ell}$, $\omega_m$ | Deviation of the $A$ slope in level $\ell$ of moderator $m$ from $\theta$, and the SD of those deviations (partial pooling) | §8.6 |
+| $\theta_{m,\ell}$ | Level-specific slope, $\theta + b_{m,\ell}$ | §8.6 |
+| $G_i$ | Return gap: time from the start of game $K$ to the start of game $K+1$ | §8.6 |
 
 ## 1. Estimand
 
@@ -154,6 +162,8 @@ and §10 deals with the fact that the detection sensitivity $\mathrm{Se}$ probab
 ### 3.2 Time control
 Rapid only. The source file is the rated-games dump, so every game in it is rated. A game is rapid if its `Event` contains "Rapid": "Rated Rapid game", "Rated Rapid tournament <url>", or "Rapid swiss <url>". Swiss events carry no "Rated" prefix **[V: live check, 2026-10 dump, 20 MB]**. A cross-check against `TimeControl` found no speed mismatches in that sample **[V]**. `TimeControl` (e.g. `600+0`, `900+10`) is kept as a covariate, because different pools have different rating mixes.
 
+*Why rapid (clarification added 2026-11-24, §15.2; design unchanged).* Rapid comes from David's design brief, and this plan gave no reason for it. An outcome-free header check on the first 47 hours of the out-of-cohort 2025-06 dump (`studies/precision/`, "Why rapid") found 3,263 likely new accounts (every perf they played was fresh) in the first 12 hours. Their first rated game was rapid for 38%, blitz 35%, bullet 20% and classical 5%. Rapid carries only 15% of all rated games (blitz 46%, bullet 37%). Among those who played 10 games in their first pool within 34 hours, blitz led (43% blitz, 32% rapid), and also at 20 games (45% blitz, 30% bullet, 25% rapid). That short horizon favours fast time controls. So rapid is the commonest *first* pool, but not the most-played one. Because §3.4 step 2 requires a rapid first game, the cohort covers about that 38% of new accounts. Blitz-first accounts are the natural pre-registered replication.
+
 **Game order.** Games are not strictly in time order within a dump: the 20 MB sample had 342 inversions **[V]**. "First $K$" is therefore defined by sorting each account's games on (`UTCDate`, `UTCTime`, game id from `Site`). As a check, the pre-game rating of game $j+1$ should equal the pre-game rating of game $j$ plus its RatingDiff; the share of accounts that break this chain is reported.
 
 **Which games count (game indexing).** A game counts toward $j = 1, 2, \dots$ if it meets three conditions. First, it is a rated rapid game with a decisive or drawn result. Second, it has **at least 2 plies played**: Swiss no-show forfeits ("Time forfeit" with 0–1 plies and no rating change) are not played games, and outside tournaments Lichess itself skips the rating update below 2 plies **[V: D18; pipeline smoke test]**. Third, it **did not end "Rules infraction"**: in such a game the detected player loses (data_facts D19), so counting it would leak the outcome into the exposure. Games that pass all three but lack `RatingDiff` are **kept and flagged**. About 0.3% of all games lack it **[V]**, and among them are games that Lichess's boosting detection left unrated, which is exactly the signal the sandbagging screen looks for (D18). The rating-chain check above is reported for counted games.
@@ -164,6 +174,7 @@ Rapid only. The source file is the rated-games dump, so every game in it is rate
   - since 2025-01-22, "untrusted" new users (VPN or proxy, suspicious user agent) are paired 100 points lower, with half the spread (§7).
 
   An outcome-free live check projects about 26k–34k eligible accounts per month, roughly 80k–100k pooled. That figure comes from 145k–190k rapid starters × 60% new and rapid-first × 29% reaching $N=20$ **[V: `docs/plan_checks.md`]**. A single month would sit right at a count trigger, so all three months are fixed now, with cohort month as a covariate. The last cohort month ends about 18 months before $T$, which gives detection time to accrue. **2025-06 is never used as a cohort month**: its closure status was seen in the plan checks. As a further safeguard, usernames sampled in those checks are dropped from the cohort if they appear in it.
+- **Why three months is enough (clarification added 2026-11-24, §15.2; design unchanged).** An outcome-free precision analysis (`studies/precision/`, inputs listed there) gives, for the projected three-month cohort of about 79k accounts open at $T$ and an observed flag rate of 1%: a minimum detectable OR of 1.08 per point (80% power, one-sided 0.025), and a 95% half-width of ±0.051 on the log-OR scale. Once the §10 prior $\log r \sim N(0, 0.1^2)$ is included, the half-width is ±0.202, and twelve months would narrow it only to ±0.198 (2% narrower). Past three months, the binding uncertainty is detection, which more months of the same data do not reduce; only the engine substudy (§11) can narrow $r$. The natural experiment (§7) is underpowered at any feasible window (MDE OR 1.44 at three months, 1.20 at twelve; about 43 months to detect OR 1.10), which is why it is a supporting check. Earlier months would mix pairing regimes, and each extra month costs about 30 GB and half a day of download. Generalisation is a question for a separately pre-registered replication on a later window, not for a longer one.
 - **Lookback months** 2024-12 to 2025-02 for the 2025-03 cohort, and the 3 months before each later cohort month: used only to exclude accounts that were already active.
 - **Follow-up months** $M+1, M+2$: used to complete the first $N$ games and the activity window. An account whose $N$-th game falls after $M+2$ is not eligible. In all, the pipeline needs the dumps for 2024-12 to 2025-07: 8 months, about 250 GB compressed, one header pass each.
 
@@ -193,6 +204,7 @@ One unit is one extra loss, or two extra draws. This is the most direct measure 
 - $A^{(b)}$: number of losses in the first $K$ games.
 - $A^{(c)}$: mean opponent rating minus settled rating, $\bar R^{o}_{i,1:K} - S_i$. Caveat: early winners climb and meet stronger opponents, so early cheaters look *more* adverse on (c), which biases it in the hypothesised direction. Interpret with care.
 - $A^{(s)}$: longest losing streak within the first $K$ (exploratory).
+- $A^{(r)}$ (*added by amendment 2026-11-24, secondary*): **rating lost** over the first $K$ games, $1500 - R_{iK}^{+}$ in hundreds of points, with $R_{iK}^{+}$ the rating after game $K$. It is motivated by salience, since a new player sees a large red rating loss straight away. Two estimands, both in the §8.1 model: (a) its marginal association, with $A^{(r)}$ in place of $A$; and (b) its effect **given $A$**, with both in the model. Estimand (b) is the effect of losing more rating for the same score. Given $A$ and $S$, that variation comes from who the opponents were, which is partly random pairing (§7), and from the order of results (early losses cost more while RD is high). Precision (`studies/precision/results/rating_change.csv`, simulated): corr($A^{(r)}$, $A$) is about 0.82, but its SD given $A$ and $S$ is still about 0.8 hundred points, so (b) has SE ≈ 0.045 per 100 points at a 1% flag rate (MDE OR ≈ 1.13 per 100 points; 1.19 at 0.5%). It is estimable. Caveat for (b): with $S$ fixed, a larger loss by game $K$ means a larger climb in games $K+1..N$, which early cheating would also produce, so (b) is also reported with $S$ measured at game $K+5$, as in R5. *Interpretation:* $A$ and (b) are two distinct, both plausible mechanisms: how often a newcomer loses (a losing run feels bad even when the total drop is modest) and how large the displayed drop is (the salience of a big red number). They point to different fixes. Frequency points to better initial matching, such as a self-reported start; salience points to how provisional ratings and their changes are displayed. Both are reported with intervals, and neither is picked as the winner.
 
 **Natural-experiment variable (§7):** pairing offset $Z_i = \frac{1}{K}\sum_j (R^{o}_{ij} - R_{ij})$, plus its cleanest version $Z^{(1)}_i = R^{o}_{i1} - 1500$ (the first-game opponent, when every account is at 1500).
 
@@ -297,6 +309,33 @@ $\mathrm{SE}(\hat\theta) \approx [n\thinspace p(1-p)\thinspace \sigma^2_{A\mid S
 
 With the projected 80k–100k pooled accounts (§3.3), an OR of about 1.1 per point is detectable even at a 0.5% flag rate.
 
+*Clarification added 2026-11-24 (§15.2):* the full precision analysis, including the bias-corrected and natural-experiment estimates, a Monte Carlo check of this approximation, and the number of moderator cells §8.6 can support, is in `studies/precision/` and summarised in §3.3. It uses outcome-free inputs only and changes nothing above. A Monte Carlo check (300 replicates, the plan's own estimators on cohorts from the calibrated pairing simulator) matched this approximation to within 3%, and the exact §10 correction widened the sampling SD by at most 2% (1/Se weights: 7%).
+
+### 8.6 Heterogeneity (pre-specified secondary; added by amendment 2026-11-24)
+
+**Status.** Secondary, not confirmatory: the confirmatory test stays §2 with the §8.1 model, unchanged. This section is fixed before any outcome is computed, so that if the pooled $\theta$ is null or marginal, a heterogeneous effect can be reported as pre-specified rather than found after the fact. §8.4 is kept and becomes the band row of the fixed-interaction check below.
+
+**Moderators.** Four, each coded on the eligible cohort before outcomes are joined:
+
+| $m$ | Moderator | Levels | Timing | Prediction |
+|---|---|---|---|---|
+| band | Settled rating band (§8.4) | $S<1200$, $1200 \le S < 1500$, $S \ge 1500$ | Adjustment variable | $\theta$ largest for $S<1200$ (as §8.4) |
+| tc | Time control | The §8.1 coding: the 3 commonest modal time controls, plus other | Chosen by the player, before exposure | None |
+| trust | Likely untrusted | R11 mixture posterior > 0.5 for the shifted (−100) component, against the rest | Set at sign-up, before exposure; *estimated*, so level differences are attenuated | None. If the R11 mixture does not separate a shifted component, this moderator is not analysed, and that is reported |
+| gap | Return gap $G_i$ | < 1 h (same session), 1–24 h, 1–7 d, > 7 d | **After exposure**: $A$ can change $G$, so level slopes describe heterogeneity among players who came back that fast; they are not causal moderation | None (fast return after a crushing could mean tilt; slow return, cooling off) |
+
+**Model.** A Bayesian hierarchical logit on the §8.1 population, adjustment set and outcome:
+$$
+\mathrm{logit} P(Y^{\ast}_i=1) = [\text{§8.1 predictor}] + \sum_m b_{m,\ell_m(i)} A_i + b_{\text{cell}(i)} A_i + \sum_{m \in \lbrace \text{trust, gap} \rbrace} a_{m,\ell_m(i)} + a_{\text{cell}(i)},
+$$
+with $b_{m,\ell} \sim N(0, \omega_m^2)$ and $b_{\text{cell}} \sim N(0, \omega_{\text{cell}}^2)$ over the full cross of the four moderators (3 × 4 × 2 × 4 = 96 cells), and random intercepts $a$ for terms not already in the §8.1 predictor. Priors: $\theta \sim N(0, 0.5^2)$; $\omega_m, \omega_{\text{cell}} \sim$ half-$N(0, 0.1^2)$ (a between-level SD of 0.1 log-OR per point is large); intercept SDs half-$N(0,1)$; other coefficients $N(0, 2.5^2)$. Software: `brms` (Stan), 4 chains of 2,000 post-warmup draws; convergence needs $\hat R < 1.01$ and bulk ESS > 400, and otherwise is reported as failed, leaving only the fixed-interaction check. The level-specific slope is $\theta_{m,\ell} = \theta + b_{m,\ell}$.
+
+**Reported, for every level (no selection):** the posterior median and 95% interval of $\theta_{m,\ell}$ and $P(\theta_{m,\ell} > 0)$; the posteriors of $\omega_m$ and $\omega_{\text{cell}}$; a shrinkage plot. Cells appear only in a figure. Checks: for each moderator separately, the §8.1 glm with a fixed $A \times m$ interaction (HC0) and a Wald test of equal slopes; and `lme4::glmer` with the same random slopes. **Bias per level:** detection may differ by moderator (by time control, say), so the §10 tipping points $r^{\ast}$ and $r^{\ast}_{\text{CI}}$ are reported for each level.
+
+**What the sample supports** (`studies/precision/results/cells.csv` and `moderator_levels.csv`; outcome-free). Call a level estimable on its own if its slope SE is at most 0.10, the SD of the §10 prior on $\log r$: a less precise slope adds nothing beyond the detection uncertainty. With about 79k open accounts and an observed flag rate of 1%, up to **14 equal cells** are estimable on their own (7 at 0.5%, 29 at 2%). So every main-effect level is: SE 0.04–0.05 for the bands (simulated shares 44%, 29%, 27%), about 0.05 for a quarter-share time-control or gap level, and 0.08 for a 10% untrusted share (0.12 at 5%, which would not be). A difference between two levels with a third of the sample each has SE 0.06. The 96-cell cross is not estimable on its own (about 8 events and SE 0.25 per cell), and enters only through partial pooling; no single cell is interpreted.
+
+**Write-up rule, fixed now.** The paper may lead with a heterogeneous effect for moderator $m$ (in the abstract and headline) only if all three hold: (1) $P(\omega_m > 0.05 \mid \text{data}) \ge 0.9$, against a prior probability of 0.62; (2) the fixed-interaction Wald test for $m$ has $p < 0.0125$ (0.05 over four moderators); (3) at least one level's 95% interval for $\theta_{m,\ell}$ excludes 0. The pooled $\theta$ and the confirmatory test are still reported first in the results, and a level's tipping point is always shown next to its estimate. A lead on the gap moderator is worded descriptively, because the gap comes after exposure. If no moderator meets the rule, the heterogeneity results are reported as secondary.
+
 ## 9. Robustness and sensitivity (all reported, none confirmatory)
 
 | # | Variation | Purpose |
@@ -308,7 +347,7 @@ With the projected 80k–100k pooled accounts (§3.3), an OR of about 1.1 per po
 | R5 | $S$ measured at game $K+5$; activity omitted | Post-exposure adjustment |
 | R6 | **Closure tipping point (main closure sensitivity):** impute flags for `closed` and `not_returned` accounts with $P(\text{flag} \mid A, \text{closed}) = c \cdot \hat p_{\text{open}}(A) \cdot k^{A-\bar A}$, over $c \in \lbrace 0.5, 1, 2, 5 \rbrace$ and $k \in \lbrace 0.8, 1, 1.25 \rbrace$. Each setting uses multiple imputation (50 draws) and estimates $\theta$ over all accounts, open and closed, reporting the $(c, k)$ at which $\theta$ reaches 0. The §11 proxy among closed accounts informs which $c$ is plausible. Also reported: the all-flagged and all-clean extremes, and the multinomial model with `closed` as its own level | Closure hides the ToS flag. About 10% of new accounts are closed (non-cohort 2025-06 estimate **[V]**), so the extremes alone are uninformative |
 | R7 | Relax step 2 (allow prior non-rapid games); exclude accounts whose first counted game lacks a RatingDiff; lookback 6 months instead of 3 | Cohort definition |
-| R8 | Second outcome pull at $T + 3$ months, same model. If the ban-status panel tracker (PR #5) is polling the cohort by $T$, its $T+3$ wave is this pull, so there is a single definition | Detection lag, and marks reversed |
+| R8 | Second outcome pull at $T + 3$ months (2027-03-01 if $T$ = 2026-12-01), same model. If the ban-status panel tracker (PR #5) is polling the cohort by $T$, its $T+3$ wave is this pull, so there is a single definition | Detection lag, and marks reversed |
 | R9 | E-value (VanderWeele & Ding) for $\hat\theta$ and its CI bound | Unmeasured confounding |
 | R10 | Rules-infraction counts by adversity tertile (§6.2), descriptive only | Dated detection, no selection on closure |
 | R11 | Excluding the likely untrusted-pairing component (§7) | Untrusted-user pairing rule |
@@ -357,7 +396,7 @@ The opponents are the reference group, as in the single-account study.
 1. **Outcome-free stages:** header extraction, cohort, exposure, and covariates. At each stage, David sees counts and intermediate tables, including the §3.4 flow counts, the distribution of $A$, the absolute RatingDiff decay plot, the survival-to-$N$ curve, and the §7 balance tables.
    **Outcome-blindness rule:** cohort-side data comes only from the dumps and `POST /api/games/export/_ids`. `/api/games/user` is never called on cohort accounts, because it returns 404 for closed accounts and so reveals the outcome **[V]**.
 2. Amendments to this plan made in light of those outcome-free checks are logged in §15, then the plan is tagged `prereg-v1.0`.
-3. **Outcome pull:** every username is pulled on one date $T$; raw JSON is cached and not inspected until the models run. Testing the pull code uses usernames from *outside* the cohort (for example, a different month), and test output is checked for schema only.
+3. **Outcome pull:** every username is pulled on one date $T$, on 2026-12-01 (amendment 2026-11-24; if it slips, the actual date is $T$ and is recorded); raw JSON is cached and not inspected until the models run. Testing the pull code uses usernames from *outside* the cohort (for example, a different month), and test output is checked for schema only.
 4. Models are run once as specified. Every deviation is reported in a "Deviations from pre-registration" section of the write-up.
 5. **Recorded:** dump months and SHA-256 hashes, extractor git commit, Python and R package versions, Stockfish build and `bench` node count, API pull timestamps, and the random seeds used for sampling and bootstrap.
 
@@ -419,6 +458,11 @@ The opponents are the reference group, as in the single-account study.
 | 2026-11-24 | §0 | **Clarification, presentation only.** Added a note on the star convention ($Y^{\ast}$ is observed, $C$ is the truth). Requested by David. | Readability | No (no cohort outcome data accessed) |
 | 2026-11-24 | top | **Presentation only.** Added a linked table of contents. Requested by David. | Navigation | No (no cohort outcome data accessed) |
 | 2026-11-24 | header | **Wording only; design unchanged.** Reworded the AI-assistance row to the repository-wide disclosure, which describes David's role more accurately. Requested by David. | Accuracy of the disclosure | No (no cohort outcome data accessed) |
+| 2026-11-24 | top | **Clarification, presentation only.** Defined "later" in the opening question (flag status at the pull date $T$), pointing to §1, §5 and §6. Requested by David. | Readability | No (no cohort outcome data accessed) |
+| 2026-11-24 | §3.2, 3.3, 8.5 | **Clarification; design unchanged.** Added the outcome-free time-control check behind "rapid only" (§3.2), and the justification for a three-month window, from an outcome-free precision analysis (`studies/precision/`): minimum detectable effects for the primary, bias-corrected and natural-experiment estimates by number of months, with a Monte Carlo check. Inputs: the projected cohort counts and $\sigma_{A\mid S}$ from `docs/plan_checks.md`, the flag rate among open non-cohort 2025-06 starters seen there (3 of 262), and the calibrated pairing simulator of `studies/self_report_start`. Requested by David. | Document why three months is enough | No (no cohort outcome data accessed) |
+| 2026-11-24 | §0, 9 (R8), 12 | **Amendment: fixed the pull date** $T$ = 2026-12-01, so R8's second pull falls on 2027-03-01. If the pull slips, $T$ is the actual date, recorded in the pull manifest. The plan had said only "one date $T$". Rationale: a round date about 18 months after the last cohort month (§3.3). David was indifferent to the exact date. | Make "later" precise before any pull | No (no cohort outcome data accessed; no pull made) |
+| 2026-11-24 | §4, §0 | **Amendment: added a secondary exposure; primary $A$ unchanged.** $A^{(r)}$ = rating lost over the first $K$ games, with (a) its marginal association and (b) its effect given $A$, plus the precision of (b). Requested by David: a big red rating loss is salient on its own. | Salience of the displayed rating loss | No (no cohort outcome data accessed) |
+| 2026-11-24 | new §8.6, §0 | **Amendment: added pre-specified secondary analyses; primary analysis unchanged.** Heterogeneity by four moderators (rating band, time control, likely untrusted status, return gap) in a hierarchical logit with partial pooling, the number of estimable cells from the precision analysis, and a fixed rule for when a heterogeneous effect may lead the write-up. Requested by David. | Let a nuanced effect be reported as pre-specified if the pooled effect is null or marginal | No (no cohort outcome data accessed) |
 
 ## 16. Caveats for the write-up
 

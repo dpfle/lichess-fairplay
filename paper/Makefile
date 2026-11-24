@@ -7,10 +7,11 @@ STUDY1_RUN ?= data/study1/cohort_2025-03_05
 RETENTION  ?= data/retention/cohort_2025-03_05
 SELFREPORT ?= studies/self_report_start/results
 ROUNDS     ?= studies/round_numbers/results
+PRECISION  ?= studies/precision/results
 
 EXPORT = cd $(ROOT) && Rscript paper/R/export_results.R \
   --study1 $(STUDY1) --study1-run $(STUDY1_RUN) --retention $(RETENTION) \
-  --selfreport $(SELFREPORT) --rounds $(ROUNDS)
+  --selfreport $(SELFREPORT) --rounds $(ROUNDS) --precision $(PRECISION)
 
 .PHONY: all export pdf demo skeleton clean
 
@@ -26,7 +27,7 @@ pdf:
 demo:
 	cd $(ROOT) && Rscript paper/R/export_results.R --study1 R/study1/sim_results \
 	  --study1-run $(STUDY1_RUN) --retention $(RETENTION) --selfreport $(SELFREPORT) \
-	  --rounds $(ROUNDS) --out paper/build/demo-generated
+	  --rounds $(ROUNDS) --precision $(PRECISION) --out paper/build/demo-generated
 	latexmk -pdf -interaction=nonstopmode -halt-on-error -jobname=main-demo \
 	  -pdflatex='pdflatex %O "\def\gendir{build/demo-generated}\input{%S}"' main.tex
 

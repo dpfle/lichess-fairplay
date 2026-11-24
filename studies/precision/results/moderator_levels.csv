@@ -1,0 +1,25 @@
+"moderator","level","share","tag","p","n","events","se","mde_OR","estimable_alone"
+"rating band","S < 1200",0.43814,"A: calibrated simulator",0.005,34602.1065,173.0105325,0.0552297531079797,1.16734373981995,TRUE
+"rating band","1200 <= S < 1500",0.29421,"A: calibrated simulator",0.005,23235.23475,116.17617375,0.0673985943000597,1.20782703403216,TRUE
+"rating band","S >= 1500",0.26765,"A: calibrated simulator",0.005,21137.65875,105.68829375,0.0706636277990092,1.21892603893221,TRUE
+"time control","one of 4 equal groups (3 commonest + other)",0.25,"A: shares unknown before the cohort run",0.005,19743.75,98.71875,0.0731155160226153,1.22732787755532,TRUE
+"trust","likely untrusted (10%)",0.1,"A: untrusted share unpublished; R11 mixture",0.005,7897.5,39.4875,0.115605781465,1.38248063693238,FALSE
+"trust","likely untrusted (5%)",0.05,"A: untrusted share unpublished; R11 mixture",0.005,3948.75,19.74375,0.163491264036543,1.58096387517622,FALSE
+"return gap","one of 4 equal groups",0.25,"A: shares unknown before the cohort run",0.005,19743.75,98.71875,0.0731155160226153,1.22732787755532,TRUE
+"full cross (3 x 4 x 2 x 4)","one of 96 equal cells",0.0104166666666667,"A",0.005,822.65625,4.11328125,0.358191413071391,2.72782276250895,FALSE
+"rating band","S < 1200",0.43814,"A: calibrated simulator",0.01,34602.1065,346.021065,0.0391518282674012,1.11592893468742,TRUE
+"rating band","1200 <= S < 1500",0.29421,"A: calibrated simulator",0.01,23235.23475,232.3523475,0.0477781999919701,1.14322669541727,TRUE
+"rating band","S >= 1500",0.26765,"A: calibrated simulator",0.01,21137.65875,211.3765875,0.050092750096662,1.1506639322859,TRUE
+"time control","one of 4 equal groups (3 commonest + other)",0.25,"A: shares unknown before the cohort run",0.01,19743.75,197.4375,0.0518308695206943,1.1562807428376,TRUE
+"trust","likely untrusted (10%)",0.1,"A: untrusted share unpublished; R11 mixture",0.01,7897.5,78.975,0.0819518003961969,1.25809032048354,TRUE
+"trust","likely untrusted (5%)",0.05,"A: untrusted share unpublished; R11 mixture",0.01,3948.75,39.4875,0.115897347581194,1.3836103738858,FALSE
+"return gap","one of 4 equal groups",0.25,"A: shares unknown before the cohort run",0.01,19743.75,197.4375,0.0518308695206943,1.1562807428376,TRUE
+"full cross (3 x 4 x 2 x 4)","one of 96 equal cells",0.0104166666666667,"A",0.01,822.65625,8.2265625,0.253918366500948,2.03678776574384,FALSE
+"rating band","S < 1200",0.43814,"A: calibrated simulator",0.02,34602.1065,692.04213,0.0278254123327286,1.08107429451812,TRUE
+"rating band","1200 <= S < 1500",0.29421,"A: calibrated simulator",0.02,23235.23475,464.704695,0.0339562205425556,1.09980318991231,TRUE
+"rating band","S >= 1500",0.26765,"A: calibrated simulator",0.02,21137.65875,422.753175,0.0356011835973572,1.10488333445127,TRUE
+"time control","one of 4 equal groups (3 commonest + other)",0.25,"A: shares unknown before the cohort run",0.02,19743.75,394.875,0.036836474305288,1.10871370816787,TRUE
+"trust","likely untrusted (10%)",0.1,"A: untrusted share unpublished; R11 mixture",0.02,7897.5,157.95,0.0582435798874895,1.17724192682537,TRUE
+"trust","likely untrusted (5%)",0.05,"A: untrusted share unpublished; R11 mixture",0.02,3948.75,78.975,0.0823688605980484,1.25956116969957,TRUE
+"return gap","one of 4 equal groups",0.25,"A: shares unknown before the cohort run",0.02,19743.75,394.875,0.036836474305288,1.10871370816787,TRUE
+"full cross (3 x 4 x 2 x 4)","one of 96 equal cells",0.0104166666666667,"A",0.02,822.65625,16.453125,0.180461131942198,1.65794227438592,FALSE
