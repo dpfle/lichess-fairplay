@@ -14,12 +14,12 @@
 
 ## 1. Estimand
 
-Let $A_i$ be early adversity for account $i$ over its first $K$ rated rapid games (§4), $S_i$ its settled rating (§5), and $X_i$ the other adjustment covariates. $Y^*_i \in \{0,1\}$ indicates that the account carries the Lichess `tosViolation` flag at the outcome pull date $T$. That flag means an engine mark *or* a boost mark **[V]**, so it is a measure of detected rule-breaking, not specifically of engine use (§6). It can be observed only for accounts that are still open at $T$ **[V]**.
+Let $A_i$ be early adversity for account $i$ over its first $K$ rated rapid games (§4), $S_i$ its settled rating (§5), and $X_i$ the other adjustment covariates. $Y^{\ast}_i \in \lbrace 0,1 \rbrace$ indicates that the account carries the Lichess `tosViolation` flag at the outcome pull date $T$. That flag means an engine mark *or* a boost mark **[V]**, so it is a measure of detected rule-breaking, not specifically of engine use (§6). It can be observed only for accounts that are still open at $T$ **[V]**.
 
 **Primary estimand: the effect of early adversity on *detected* cheating.** The population is new rapid accounts that reached $N$ rated rapid games and are still open at $T$. Settled rating and activity are held fixed:
 
 $$
-\theta = \log \frac{\text{odds}(Y^*=1 \mid A=a+1, S, X)}{\text{odds}(Y^*=1 \mid A=a, S, X)},
+\theta = \log \frac{\text{odds}(Y^{\ast}=1 \mid A=a+1, S, X)}{\text{odds}(Y^{\ast}=1 \mid A=a, S, X)},
 $$
 
 reported as an odds ratio per one additional game-point dropped in the first $K$ games. A marginal (standardised) risk difference between the 75th and 25th percentiles of $A$ is reported next to it (§8).
@@ -27,7 +27,7 @@ reported as an odds ratio per one additional game-point dropped in the first $K$
 Every result in every table and figure is labelled **"detected cheating (ToS flag)"**, never "cheating". The relation to true cheating $C$ is
 
 $$
-P(Y^*=1 \mid A, S, X) = P(C=1 \mid A, S, X)\cdot \mathrm{Se}(A, S, X) \;+\; P(C=0 \mid A,S,X)\cdot(1-\mathrm{Sp}),
+P(Y^{\ast}=1 \mid A, S, X) = P(C=1 \mid A, S, X)\cdot \mathrm{Se}(A, S, X) \ +\  P(C=0 \mid A,S,X)\cdot(1-\mathrm{Sp}),
 $$
 
 and §10 deals with the fact that the detection sensitivity $\mathrm{Se}$ probably depends on $A$.
@@ -77,7 +77,7 @@ Usernames are lower-cased before joins. `/api/users` is case-insensitive and rem
 
 ## 4. Exposure
 
-Define these for account $i$'s first $K$ rated rapid games $j = 1..K$, using the pre-game ratings in the headers ($R_{ij}$ for the account, $R^{o}_{ij}$ for the opponent) and the score $O_{ij} \in \{0, \tfrac12, 1\}$.
+Define these for account $i$'s first $K$ rated rapid games $j = 1..K$, using the pre-game ratings in the headers ($R_{ij}$ for the account, $R^{o}_{ij}$ for the opponent) and the score $O_{ij} \in \lbrace 0, \tfrac12, 1 \rbrace$.
 
 **Primary, fixed now:** points dropped
 $$A_i = \sum_{j=1}^{K} (1 - O_{ij}) \in [0, K].$$
@@ -95,7 +95,7 @@ One unit is one extra loss, or two extra draws. This is the most direct measure 
 
 *Context, not data:* according to Lichess's own commit `0a26cc6d`, new players score 0.37 on average in their first rapid game, about −47 Elo **[V]**. In the 2025-03 live slice, starters scored 0.316 in their first game **[V]**, which fits the virtual-1450 regime. So the typical first game is already a mild mismatch.
 
-**Choice of $K$.** Primary $K = 10$, with $K \in \{5, 10, 15\}$ as the sensitivity grid. Reason: with RD starting at 500 **[V]**, the rating moves quickly. Live check **[V]**: every account is still provisional (RD $\ge 110$) at game 10, falling to 49% at game 12 and 8% at game 20. Median absolute RatingDiff is 236 at game 1, 37 at game 10 and 18 at game 20. So $K=10$ is exactly the provisional window, and the rating has largely settled by $N=20$. Survival among new rapid-first accounts: 39% reach 10 games, 29% reach 20 and 17% reach 50. $N=50$ keeps about 60% of the $N=20$ sample.
+**Choice of $K$.** Primary $K = 10$, with $K \in \lbrace 5, 10, 15 \rbrace$ as the sensitivity grid. Reason: with RD starting at 500 **[V]**, the rating moves quickly. Live check **[V]**: every account is still provisional (RD $\ge 110$) at game 10, falling to 49% at game 12 and 8% at game 20. Median absolute RatingDiff is 236 at game 1, 37 at game 10 and 18 at game 20. So $K=10$ is exactly the provisional window, and the rating has largely settled by $N=20$. Survival among new rapid-first accounts: 39% reach 10 games, 29% reach 20 and 17% reach 50. $N=50$ keeps about 60% of the $N=20$ sample.
 
 ## 5. Adjustment set
 
@@ -111,7 +111,7 @@ One unit is one extra loss, or two extra draws. This is the most direct measure 
 
 **Marked-pool pairing.** Marked players are paired only with other marked players **[V]**. An account marked before game $N$ therefore plays its later games, including the one that sets $S$, against a different pool. This is expected to be rare by game 20 and is not corrected. As an exploratory check, the share of an account's opponents who are themselves flagged is used to roughly date when it was marked.
 
-**Fixed follow-up.** Taking every account from one cohort month and pulling all outcomes on one date $T$ gives each account roughly the same time at risk of detection, within one month. The API gives no ban date **[V]**, so $Y^*$ means "flagged at some point before $T$". That includes flags for behaviour long after the first $K$ games, which can only dilute an early-adversity effect. The write-up says this.
+**Fixed follow-up.** Taking every account from one cohort month and pulling all outcomes on one date $T$ gives each account roughly the same time at risk of detection, within one month. The API gives no ban date **[V]**, so $Y^{\ast}$ means "flagged at some point before $T$". That includes flags for behaviour long after the first $K$ games, which can only dilute an early-adversity effect. The write-up says this.
 
 ## 6. Outcome coding
 
@@ -130,7 +130,7 @@ For a closed account, `/api/users` returns only `{id, username, disabled: true}`
 - **Kept as its own category:** following David's instruction, `closed` is not dropped. A multinomial logit with `open_clean` as the reference reports the `closed` and `open_tos` adversity coefficients side by side. This is descriptive: does the closed group pattern with the flagged accounts, with the clean ones, or neither?
 - **Bounding analysis (R6):** the primary model is refit with `closed` and `not_returned` (i) all recoded as flagged and (ii) all recoded as clean. Under the assumption that closure is unrelated to being flagged, these two fits bound the open-and-closed estimand. That assumption is not testable.
 - **The ToS flag is wider than engine use [V].** It covers boost marks as well as engine marks. Sandbagging (deliberate early losses followed by a climb) looks exactly like "crushed, then cheated". §3.4 step 7 and §11 deal with this.
-- **Marks can be reversed [V].** $Y^*$ is the flag *as it stands at $T$*, after any reversals.
+- **Marks can be reversed [V].** $Y^{\ast}$ is the flag *as it stands at $T$*, after any reversals.
 
 ### 6.2 Dump-based secondary outcome: rules infraction
 
@@ -145,7 +145,7 @@ $Y^{RI}_i = 1$ if any of account $i$'s rated games in the follow-up window (afte
 
 Idea: within a rating band and time control, how strong a new player's first opponents are depends partly on who is in the pool when they press "play".
 
-**Verified mechanism [V].** Since 2020-10, a provisional pool player (RD $\ge 110$) gets a random *pairing* rating, drawn from $N(r, (0.3\,\mathrm{RD})^2)$ and truncated to $\pm\mathrm{RD}$. In other words, Lichess randomises part of the opponent offset itself, which strengthens the case for the instrument. Two things dilute it:
+**Verified mechanism [V].** Since 2020-10, a provisional pool player (RD $\ge 110$) gets a random *pairing* rating, drawn from $N(r, (0.3\thinspace \mathrm{RD})^2)$ and truncated to $\pm\mathrm{RD}$. In other words, Lichess randomises part of the opponent offset itself, which strengthens the case for the instrument. Two things dilute it:
 
 - pool games and self-chosen custom-seek games cannot be told apart in the PGN [V], so $Z$ mixes random pairings with chosen ones;
 - since 2025-01-22, **"untrusted" new users are paired 100 lower with half the spread [V]**. "Untrusted" (VPN, proxy, suspicious user agent) very likely correlates with cheating. This violates both ignorability and exclusion.
@@ -154,7 +154,7 @@ The untrusted rule biases things in a known direction. Untrusted accounts get we
 
 1. **Balance (outcome-free, reported before the freeze):** regress $Z$ and $Z^{(1)}$ on hour, day of week, time control, arena share, swiss share and non-pool share. Report the joint $F$ statistic and the partial $R^2$, then check $Z$ against $S$ given those covariates. An instrument that is as good as random should have small partial $R^2$. If $Z$ strongly predicts $S$, it is not as good as random, and §7 is reported as descriptive only. Caveat: the pre-treatment covariates available from headers are thin, so balance on them is necessary but far from sufficient.
 2. **First stage:** $A \sim Z + f(S) + X$. Report $F$; a value below 10 means a weak instrument, and the IV estimate is then not interpreted.
-3. **Reduced form:** logit $Y^* \sim Z + f(S) + X$ (one-sided, same direction as $\theta$).
+3. **Reduced form:** logit $Y^{\ast} \sim Z + f(S) + X$ (one-sided, same direction as $\theta$).
 4. **IV estimate:** 2SLS on the linear-probability scale (risk difference per game-point), plus a control-function logit. Both are reported with robust intervals.
 5. **Threats to exclusion, stated not solved:** (i) stronger opponents may be more likely to *report* the account, which affects detection directly; (ii) losing to an opponent who was themselves cheating; (iii) friend challenges and custom seeks, which are not random and cannot be told apart from pool games in the headers. They can be told apart through the API `source` field **[V]**: in first-10 games it reads pool 79%, lobby 8%, arena 6%, swiss 4%, friend 3%. This threat is largely handled by restricting to `source = pool`; (iv) the untrusted-user pairing rule described above. For (ii), an optional exploratory step pulls the ToS status of the account's first-$K$ opponents and re-estimates with losses to flagged opponents removed.
 6. Primary version of $Z$: $Z^{(1)}$ for accounts whose first counted game has `source = pool`, because it is free of feedback from the account's own results. $Z$ over the account's `pool` games among the first $K$ is the sensitivity version. For reference, the live 2025-03 slice had a first-game offset with mean −48, median −32 and SD 147 among non-tournament games, consistent with the virtual-1450 rule. At $n \approx 2{,}100$ no −100 untrusted component was visible, so the mixture check needs the full cohort **[V]**.
@@ -165,7 +165,7 @@ The untrusted rule biases things in a known direction. Untrusted accounts get we
 On the eligible cohort with outcome `open_tos` or `open_clean`:
 
 $$
-\mathrm{logit} P(Y^*=1) = \beta_0 + \theta A + \text{ns}(S, 4) + \text{ns}(\log \text{activity}, 3) + \gamma^\top \text{TC} + \text{ns}(\text{hour}, 3,\ \text{cyclic}) + \delta^\top \text{weekday} + \eta^\top (\text{arena, swiss, non-pool share}) + \lambda^\top \text{cohort month}.
+\mathrm{logit} P(Y^{\ast}=1) = \beta_0 + \theta A + \text{ns}(S, 4) + \text{ns}(\log \text{activity}, 3) + \gamma^\top \text{TC} + \text{ns}(\text{hour}, 3,\ \text{cyclic}) + \delta^\top \text{weekday} + \eta^\top (\text{arena, swiss, non-pool share}) + \lambda^\top \text{cohort month}.
 $$
 
 - `ns(·, df)` is a natural cubic spline with knots at fixed quantiles of the eligible cohort, computed before any outcome is joined.
@@ -174,7 +174,7 @@ $$
 
 ### 8.2 Effect sizes reported
 - $\hat\theta$ with a one-sided 97.5% lower bound and a two-sided 95% CI, as an OR per game-point and per SD of $A$.
-- **Marginal risk difference** by g-computation: average predicted $P(Y^*=1)$ with $A$ set to its 75th against its 25th percentile, with a nonparametric bootstrap 95% CI (2,000 resamples, account-level).
+- **Marginal risk difference** by g-computation: average predicted $P(Y^{\ast}=1)$ with $A$ set to its 75th against its 25th percentile, with a nonparametric bootstrap 95% CI (2,000 resamples, account-level).
 - Absolute risks at those two percentiles, so the RD can be read against a base rate.
 
 ### 8.3 Dose–response (exploratory)
@@ -184,9 +184,9 @@ Replace the linear $A$ with `ns(A, 3)` and plot the standardised risk curve with
 Fit $A \times$ rating band, with bands $S < 1200$, $1200 \le S < 1500$, $S \ge 1500$, and report $\theta$ within each band. The hypothesis predicts the effect is concentrated in the lowest band. A test of heterogeneity is reported, but it is not confirmatory.
 
 ### 8.5 Precision (illustrative; base rates are assumptions, not data)
-$\mathrm{SE}(\hat\theta) \approx [n\,p(1-p)\,\sigma^2_{A\mid S}]^{-1/2}$, with $\sigma_{A\mid S} = 1.38$ points at $K=10$ (live check; the unconditional SD is 2.14 **[V]**). The table gives the minimum detectable OR per point at 80% power and one-sided $\alpha = 0.025$:
+$\mathrm{SE}(\hat\theta) \approx [n\thinspace p(1-p)\thinspace \sigma^2_{A\mid S}]^{-1/2}$, with $\sigma_{A\mid S} = 1.38$ points at $K=10$ (live check; the unconditional SD is 2.14 **[V]**). The table gives the minimum detectable OR per point at 80% power and one-sided $\alpha = 0.025$:
 
-| $n$ eligible | $p = 0.5\%$ | $p = 2\%$ |
+| $n$ eligible | $p = 0.005$ | $p = 0.02$ |
 |---|---|---|
 | 10,000 | 1.33 | 1.16 |
 | 30,000 | 1.18 | 1.09 |
@@ -199,11 +199,11 @@ With the projected 80k–100k pooled accounts (§3.3), an OR of about 1.1 per po
 | # | Variation | Purpose |
 |---|---|---|
 | R1 | Secondary exposures $A^{(a)}, A^{(b)}, A^{(c)}, A^{(s)}$ | Exposure definition |
-| R2 | $K \in \{5,10,15\}$ × $N \in \{15, 20, 30, 50\}$ with $N \ge K+5$; $S$ re-measured at game $N$ | Selection on $N$ (below) and window choice |
+| R2 | $K \in \lbrace 5,10,15 \rbrace$ × $N \in \lbrace 15, 20, 30, 50 \rbrace$ with $N \ge K+5$; $S$ re-measured at game $N$ | Selection on $N$ (below) and window choice |
 | R3 | Without the reverse-causation exclusion (step 6); with the rating cut at 1900; with stricter thresholds (score $\ge 0.8$, rating $\ge 1800$, which removes about 19%) | Reverse causation |
 | R4 | Excluding sandbagging-screen accounts (step 7) | Boost and sandbag marks |
 | R5 | $S$ measured at game $K+5$; activity omitted | Post-exposure adjustment |
-| R6 | **Closure tipping point (main closure sensitivity):** impute flags for `closed` and `not_returned` accounts with $P(\text{flag} \mid A, \text{closed}) = c \cdot \hat p_{\text{open}}(A) \cdot k^{A-\bar A}$, over $c \in \{0.5, 1, 2, 5\}$ and $k \in \{0.8, 1, 1.25\}$. Each setting uses multiple imputation (50 draws) and estimates $\theta$ over all accounts, open and closed, reporting the $(c, k)$ at which $\theta$ reaches 0. The §11 proxy among closed accounts informs which $c$ is plausible. Also reported: the all-flagged and all-clean extremes, and the multinomial model with `closed` as its own level | Closure hides the ToS flag. About 10% of new accounts are closed (non-cohort 2025-06 estimate **[V]**), so the extremes alone are uninformative |
+| R6 | **Closure tipping point (main closure sensitivity):** impute flags for `closed` and `not_returned` accounts with $P(\text{flag} \mid A, \text{closed}) = c \cdot \hat p_{\text{open}}(A) \cdot k^{A-\bar A}$, over $c \in \lbrace 0.5, 1, 2, 5 \rbrace$ and $k \in \lbrace 0.8, 1, 1.25 \rbrace$. Each setting uses multiple imputation (50 draws) and estimates $\theta$ over all accounts, open and closed, reporting the $(c, k)$ at which $\theta$ reaches 0. The §11 proxy among closed accounts informs which $c$ is plausible. Also reported: the all-flagged and all-clean extremes, and the multinomial model with `closed` as its own level | Closure hides the ToS flag. About 10% of new accounts are closed (non-cohort 2025-06 estimate **[V]**), so the extremes alone are uninformative |
 | R7 | Relax step 2 (allow prior non-rapid games); exclude accounts whose first counted game lacks a RatingDiff; lookback 6 months instead of 3 | Cohort definition |
 | R8 | Second outcome pull at $T + 3$ months, same model. If the ban-status panel tracker (PR #5) is polling the cohort by $T$, its $T+3$ wave is this pull, so there is a single definition | Detection lag, and marks reversed |
 | R9 | E-value (VanderWeele & Ding) for $\hat\theta$ and its CI bound | Unmeasured confounding |
@@ -217,14 +217,14 @@ With the projected 80k–100k pooled accounts (§3.3), an OR of about 1.1 per po
 ## 10. Quantitative bias analysis: detection that depends on exposure
 
 **Model.** Take $\mathrm{Sp} = 1$ (no false flags) for the primary bias analysis, and let detection sensitivity depend on adversity:
-$$\mathrm{Se}(A) = \mathrm{Se}_0 \, r^{A},$$
+$$\mathrm{Se}(A) = \mathrm{Se}_0 \thinspace  r^{A},$$
 where $r$ is the multiplicative change in the probability that a cheater is caught, per extra game-point dropped early. The Kaladin argument (a sharp break from one's own baseline is easier to flag) suggests $r > 1$. Because flags are rare, $\theta_{\text{obs}} \approx \theta_{\text{true}} + \log r$.
 
 **Deterministic analysis (primary bias analysis).**
-- Report $\theta_{\text{true}} = \hat\theta - \log r$ with its CI shifted by the same amount, over $r \in \{1, 1.02, 1.05, 1.1, 1.2, 1.3, 1.5\}$ per point. Each $r$ is also shown as the implied ratio between the 75th and 25th adversity percentiles, $r^{\text{IQR}}$, which is easier to judge.
-- **Tipping points:** $r^* = e^{\hat\theta}$ makes the point estimate vanish, and $r^*_{\text{CI}} = e^{\hat\theta_{\text{lower}}}$ makes the one-sided bound reach the null. The headline sentence of the paper has this form: "a detection advantage of $r^{*\,\text{IQR}}$ for high- over low-adversity cheaters would fully explain the association."
+- Report $\theta_{\text{true}} = \hat\theta - \log r$ with its CI shifted by the same amount, over $r \in \lbrace 1, 1.02, 1.05, 1.1, 1.2, 1.3, 1.5 \rbrace$ per point. Each $r$ is also shown as the implied ratio between the 75th and 25th adversity percentiles, $r^{\text{IQR}}$, which is easier to judge.
+- **Tipping points:** $r^{\ast} = e^{\hat\theta}$ makes the point estimate vanish, and $r^{\ast}_{\text{CI}} = e^{\hat\theta_{\text{lower}}}$ makes the one-sided bound reach the null. The headline sentence of the paper has this form: "a detection advantage of $r^{\ast\thinspace \text{IQR}}$ for high- over low-adversity cheaters would fully explain the association."
 
-**Exact version (not relying on rarity).** Record-level correction: weight observed `open_tos` cases by $1/\mathrm{Se}(A_i)$ and refit, over a grid of $\mathrm{Se}_0 \in \{0.1, 0.3, 0.5, 0.8\}$. Also include a small false-positive rate, $1-\mathrm{Sp} \in \{0, 10^{-4}, 10^{-3}\}$.
+**Exact version (not relying on rarity).** Record-level correction: weight observed `open_tos` cases by $1/\mathrm{Se}(A_i)$ and refit, over a grid of $\mathrm{Se}_0 \in \lbrace 0.1, 0.3, 0.5, 0.8 \rbrace$. Also include a small false-positive rate, $1-\mathrm{Sp} \in \lbrace 0, 10^{-4}, 10^{-3} \rbrace$.
 
 **Probabilistic version (secondary).** Monte Carlo with priors on $(\log r, \mathrm{Se}_0)$. The prior on $\log r$ is taken from the engine substudy's estimate (§11, analysis iii) if that estimate is precise enough. Otherwise it is a pre-specified wide prior, $\log r \sim N(0, 0.1^2)$, which is agnostic about direction. Report the median and the 2.5% and 97.5% simulation intervals, including random error.
 
@@ -265,7 +265,7 @@ The opponents are the reference group, as in the single-account study.
 1. `tosViolation` means an engine mark or a boost mark. Marks can be reversed.
 2. A closed account returns only `{id, username, disabled: true}`: no `tosViolation`, `createdAt` or perfs.
 3. Ratings are per perf. Each perf starts at 1500 with RD 500 and volatility 0.09 (since 2020-09; before that RD 350 and volatility 0.06).
-4. Pairing: since 2020-10, provisional pool players (RD $\ge 110$) get a random pairing rating $\sim N(r, (0.3\,\mathrm{RD})^2)$, truncated to $\pm\mathrm{RD}$. The first pool game uses a virtual 1460 since 2024-11, and 1450 since 2025-01-17. Untrusted new users have been paired 100 lower with half the spread since 2025-01-22. Pool and custom-seek games cannot be told apart in the PGN.
+4. Pairing: since 2020-10, provisional pool players (RD $\ge 110$) get a random pairing rating $\sim N(r, (0.3\thinspace \mathrm{RD})^2)$, truncated to $\pm\mathrm{RD}$. The first pool game uses a virtual 1460 since 2024-11, and 1450 since 2025-01-17. Untrusted new users have been paired 100 lower with half the spread since 2025-01-22. Pool and custom-seek games cannot be told apart in the PGN.
 5. New players score 0.37 on average in their first rapid game (lila commit `0a26cc6d`).
 6. Marked players are paired only with other marked players.
 7. `Termination = "Rules infraction"` means client-side self-report cheat detection ended the game. The API gives no ban date.
@@ -311,7 +311,7 @@ The opponents are the reference group, as in the single-account study.
 
 | Date | Section | Change | Reason | Outcome data accessed before the change? |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| 2026-11-24 | §1, 3.2, 7, 8.5, 9–11 | **Typographical erratum, rendering only; meaning unchanged.** Changed LaTeX that GitHub's math renderer mangles, because Markdown consumes the backslash before punctuation, or reads `*` as emphasis: `\{ \}` became `\lbrace \rbrace`, `\,` became `\thinspace`, `\;` became `\ `, `^*` became `^{\ast}`, and the §8.5 column headers `0.5\%`/`2\%` became `0.005`/`0.02`. Reported by David. | Display bug | No (no cohort outcome data accessed) |
 
 ## 16. Caveats for the write-up
 
