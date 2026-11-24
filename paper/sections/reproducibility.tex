@@ -23,14 +23,7 @@ inspected first. Study~1's outcome was pulled once, on one date, and Study~2's o
 refuses to run until its plan's tag exists. Every model was run once as specified; deviations
 are listed in \cref{app:deviations}.
 
-\paragraph{AI assistance.} This project was carried out with Claude (Anthropic), working as an
-agent in Claude Code under the author's direction. Claude drafted both analysis plans, proposed the
-designs and the decisions recorded in them, wrote the data pipeline, the estimation code, the
-simulation and this manuscript's skeleton and text, and checked the estimators on simulated data
-with a known truth. The author set the research question and the thesis, reviewed and signed off
-on every pre-registered decision before the plans were frozen, ran the full-scale data processing
-and the outcome pull on the author's own machine, and is responsible for the content. No outcome data was
-shown to the AI before the plans were frozen.
+\paragraph{AI assistance.} The author leads this research: setting the question and the overarching thesis, directing the study design and the code architecture, and reviewing the work closely, catching pitfalls and proposing fixes (for example, the selection-on-persistence caveat for the $N = 20$ rule, the engine specification, the definition of outcome timing, and the rule that every analysis is pre-registered before any outcome is seen). Claude (Anthropic), working as an agent in Claude Code under that direction, gave substantial help: it wrote the code, drafted the documents (including the analysis plans), proposed many specific design decisions for the author to accept, revise or reject, and ran the small-sample tests. The author signed off on every pre-registered decision, runs the full-scale processing locally, and is responsible for the content. No outcome data was shown to the AI before the plans were frozen.
 
 \draftnote{Check the last sentence of the AI paragraph against what actually happened when the
 results were produced, and say who ran the final models.}

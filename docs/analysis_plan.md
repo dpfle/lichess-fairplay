@@ -8,7 +8,7 @@
 | Status | **Frozen.** David signed off on every decision in §14 on 2026-11-24, before any outcome data for the cohort was accessed. Any change from here on goes in §15.2 with a date and a reason, and is reported as a deviation. |
 | Facts this plan relies on | Facts confirmed by the verification thread (lila source at `eb024cba` and the API spec) are marked **[V]**; details and links are in `docs/data_facts.md`. Facts still unchecked are marked **[PV]** (pending verification). Both are listed in §13. |
 | Decisions | §14 records each decision as adopted. |
-| AI assistance | Drafted with Claude (Anthropic) working in a Claude Code project. Claude proposed the design, the decisions and their justifications. Outcome-free live checks were run on David's machine. David reviewed and signed off on all of it. |
+| AI assistance | David leads this research: setting the question and the overarching thesis, directing the study design and the code architecture, and reviewing the work closely, catching pitfalls and proposing fixes (for example, the selection-on-persistence caveat for the $N = 20$ rule, the engine specification, the definition of outcome timing, and the rule that every analysis is pre-registered before any outcome is seen). Claude (Anthropic), working as an agent in Claude Code under that direction, gave substantial help: it wrote the code, drafted the documents (including the analysis plans), proposed many specific design decisions for David to accept, revise or reject, and ran the small-sample tests. David signed off on every pre-registered decision, runs the full-scale processing locally, and is responsible for the content. |
 
 ---
 
@@ -418,6 +418,7 @@ The opponents are the reference group, as in the single-account study.
 | 2026-11-24 | new §0, §1 | **Clarification, presentation only; design unchanged.** Added a §0 notation table that defines every symbol, with explicit definitions of $\mathrm{Se}$ and $\mathrm{Sp}$ and the total-probability identity behind the §1 equation. Removed the leftover spacing commands around "+" in the §1 equation. Requested by David. | Readability | No (no cohort outcome data accessed) |
 | 2026-11-24 | §0 | **Clarification, presentation only.** Added a note on the star convention ($Y^{\ast}$ is observed, $C$ is the truth). Requested by David. | Readability | No (no cohort outcome data accessed) |
 | 2026-11-24 | top | **Presentation only.** Added a linked table of contents. Requested by David. | Navigation | No (no cohort outcome data accessed) |
+| 2026-11-24 | header | **Wording only; design unchanged.** Reworded the AI-assistance row to the repository-wide disclosure, which describes David's role more accurately. Requested by David. | Accuracy of the disclosure | No (no cohort outcome data accessed) |
 
 ## 16. Caveats for the write-up
 

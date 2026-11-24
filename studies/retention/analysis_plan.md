@@ -10,7 +10,7 @@
 | Status | Written before any retention outcome was computed for the cohort (see §11 for what had been seen). Changes after the tag go in §13.2 with a date and a reason, and are reported as deviations. |
 | Relation to Study 1 | Shares Study 1's cohort rules (§3.4 steps 1–4), game-counting rule (D10), exposure $A$ (§4) and pipeline tables. Study 1's frozen plan is not changed by this document. |
 | Facts | **[V]** marks facts verified in `docs/data_facts.md` or Study 1 §13; **[PV]** marks facts still unchecked. |
-| AI assistance | Drafted by Claude (Anthropic) in a Claude Code project, with the design choices in §12 made by Claude under David's standing delegation. David can change any of them before tagging. |
+| AI assistance | David leads this research: setting the question and the overarching thesis, directing the study design and the code architecture, and reviewing the work closely, catching pitfalls and proposing fixes (for example, the selection-on-persistence caveat for the $N = 20$ rule, the engine specification, the definition of outcome timing, and the rule that every analysis is pre-registered before any outcome is seen). Claude (Anthropic), working as an agent in Claude Code under that direction, gave substantial help: it wrote the code, drafted the documents (including the analysis plans), proposed many specific design decisions for David to accept, revise or reject, and ran the small-sample tests. David signed off on every pre-registered decision, runs the full-scale processing locally, and is responsible for the content. In this plan, the §12 design choices were adopted by Claude under David's standing delegation and reviewed by David before tagging. |
 
 ---
 
@@ -320,6 +320,7 @@ Adopted by Claude under David's delegation on 2026-11-24; David may change any b
 
 | Date | Section | Change | Reason | Outcome data seen before the change? |
 |---|---|---|---|---|
+| 2026-11-24 | header | **Wording only; design unchanged.** Reworded the AI-assistance row to the repository-wide disclosure, which describes David's role more accurately. Requested by David. | Accuracy of the disclosure | No |
 
 ## 14. Caveats for the write-up
 

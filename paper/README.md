@@ -79,5 +79,4 @@ the column layout of `03_infer.R`'s output. The retention exporter has not seen 
    valuation table; `\res{s1.policy.rho}` in the discussion waits for that.
 5. Check the `VERIFY` entries in `references.bib`.
 
-AI assistance: drafted by Claude (Anthropic) in a Claude Code project, from the repository's
-frozen plans and study READMEs.
+**AI assistance.** David leads this research: setting the question and the overarching thesis, directing the study design and the code architecture, and reviewing the work closely, catching pitfalls and proposing fixes (for example, the selection-on-persistence caveat for the $N = 20$ rule, the engine specification, the definition of outcome timing, and the rule that every analysis is pre-registered before any outcome is seen). Claude (Anthropic), working as an agent in Claude Code under that direction, gave substantial help: it wrote the code, drafted the documents (including the analysis plans), proposed many specific design decisions for David to accept, revise or reject, and ran the small-sample tests. David signed off on every pre-registered decision, runs the full-scale processing locally, and is responsible for the content.
