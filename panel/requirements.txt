@@ -1,0 +1,5 @@
+# Python >= 3.11 (tomllib). Tested with Python 3.13, duckdb 1.4.1, requests 2.34.2.
+duckdb>=1.1,<3
+requests>=2.31
+# tests only
+pytest>=8
