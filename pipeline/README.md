@@ -84,13 +84,17 @@ Download once (resumable), then extract 3 months at a time. `extract` checks
 the SHA-256 of every byte it reads against the published list and refuses to
 write the Parquet on a mismatch.
 
+The download is the slow part. One connection to database.lichess.org gives
+about 2-3 MB/s (2025-02 slice: 50 MB in 26 s, about 6k games/s, against
+83k games/s for `extract` on a local file), so the loop below runs 4 months at
+a time: about 250 GB in roughly 7-8 hours. Re-run the same command to resume.
+
 ```bash
 mkdir -p data/dumps
 months="2024-12 2025-01 2025-02 2025-03 2025-04 2025-05 2025-06 2025-07"
-for m in $months; do
-  curl -fL -C - -o "data/dumps/lichess_db_standard_rated_${m}.pgn.zst" \
-    "https://database.lichess.org/standard/lichess_db_standard_rated_${m}.pgn.zst"
-done
+printf '%s\n' $months | xargs -P 4 -I{} \
+  curl -fsSL -C - -o "data/dumps/lichess_db_standard_rated_{}.pgn.zst" \
+    "https://database.lichess.org/standard/lichess_db_standard_rated_{}.pgn.zst"
 curl -fsS -o data/dumps/sha256sums.txt https://database.lichess.org/standard/sha256sums.txt
 
 printf '%s\n' $months | xargs -P 3 -I{} \
