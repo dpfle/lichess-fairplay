@@ -1,0 +1,43 @@
+{
+  "stage": "INFER",
+  "plan": "docs/analysis_plan.md v1.0 (prereg-v1.0)",
+  "run_at": "2026-11-24 13:45:22 UTC",
+  "git_commit": "2101fef5a2e5629800295a318b88bbb75bd16ddc",
+  "input_tables": "/tmp/RtmprnxfZy/sim_run/*.csv",
+  "outcome_file": "/tmp/RtmprnxfZy/sim_run/outcomes.csv",
+  "outcome_sha256": "4dd11ab933b380692ab5386d5eac82d341facd0efbd47efa2c2f3485920582f7",
+  "outcome_pulled_at_range": ["SIMULATED", "SIMULATED"],
+  "outcomes2_file": null,
+  "outcomes2_sha256": null,
+  "options": {
+    "B": 200,
+    "M": 20,
+    "B_cf": 50,
+    "seed": 20261124,
+    "label": "SIMULATED DATA"
+  },
+  "R": "R version 4.3.3 (2024-02-29)",
+  "packages": {
+    "splines": "4.3.3",
+    "sandwich": "3.1.0",
+    "nnet": "7.3.19",
+    "ggplot2": "3.4.4",
+    "jsonlite": "1.8.8",
+    "readr": "2.1.5",
+    "DBI": "1.2.2",
+    "duckdb": null,
+    "arrow": null
+  },
+  "simulated": true,
+  "sim_params": {
+    "n": 100000,
+    "theta": 0.1,
+    "Se0": 0.5,
+    "r": 1.05,
+    "fp": 0.0001,
+    "untrusted_share": 0.05,
+    "untrusted_effect": 0,
+    "b0": -3.9,
+    "seed": 7
+  }
+}

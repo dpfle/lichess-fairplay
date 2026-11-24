@@ -1,7 +1,7 @@
 # Lichess fair-play research
 
 Stages: **WRANGLE** = data processing (outcome-free unless marked), **DESCRIBE** = descriptive summaries,
-**INFER** = models and estimation (not built yet; it follows the outcome pull in the [plan](docs/analysis_plan.md)). Run order: [`pipeline/README.md`](pipeline/README.md).
+**INFER** = models and estimation ([`R/study1/`](R/study1/README.md); built and checked on simulated data only, it runs after the outcome pull in the [plan](docs/analysis_plan.md)). Run order: [`pipeline/README.md`](pipeline/README.md).
 
 | Path | Stage | What |
 |---|---|---|
@@ -12,6 +12,7 @@ Stages: **WRANGLE** = data processing (outcome-free unless marked), **DESCRIBE**
 | [`docs/prevention_valuation.md`](docs/prevention_valuation.md) | none (background) | Why prevention vs detection matters, with sourced figures ([`R/prevention_calculator.R`](R/prevention_calculator.R)) |
 | [`docs/plan_checks.md`](docs/plan_checks.md) | DESCRIBE | Outcome-free live checks of the open analysis-plan decisions ([`tools/plan_checks/`](tools/plan_checks/)) |
 | [`pipeline/`](pipeline/README.md) | WRANGLE, DESCRIBE (report.md) | Study 1 steps 1-3: PGN header extraction, new-account cohort, early-adversity exposure (outcome-free) |
+| [`R/study1/`](R/study1/README.md) | INFER | Study 1 models, R1-R11 robustness, §7 natural experiment and §10 detection-bias analysis in R; sim check with known truth ([`sim_check.md`](R/study1/sim_check.md)) |
 | [`panel/`](panel/README.md) | WRANGLE (outcome data) | Ban-status panel: scheduled snapshots of ToS/closed status, interval-censored flag times (design: [`docs/ban_panel.md`](docs/ban_panel.md)) |
 | [`tools/verify_facts.py`](tools/verify_facts.py) | DESCRIBE | Small live checks of dump format and API response shape |
 | [`tools/engine_ranks.py`](tools/engine_ranks.py) | WRANGLE (+ DESCRIBE summary) | Per-move Stockfish MultiPV rank and centipawn loss for a focal player and their opponents (basis for the plan's engine-proxy substudy, §11) |

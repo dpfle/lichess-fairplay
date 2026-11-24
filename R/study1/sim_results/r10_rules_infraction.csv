@@ -1,0 +1,4 @@
+A_tertile,accounts,with_RI_loss,note
+"[1.5,4]",17577,18,games_seq holds the first 60 games only; window = after game K to end of M+2
+"(4,6.5]",12333,20,games_seq holds the first 60 games only; window = after game K to end of M+2
+"(6.5,10]",12896,61,games_seq holds the first 60 games only; window = after game K to end of M+2
