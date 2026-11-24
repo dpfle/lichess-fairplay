@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Engine-rank analysis: where did each played move rank in Stockfish's MultiPV list?
 
+Account-agnostic. The focal player is given on the command line; nothing about
+any particular account is built in. Both sides of every game are analysed, so
+the focal player's opponents in the same games serve as a comparison group.
+
 Reproducibility choices (all recorded in the output):
   * fixed depth, not time  -> results don't depend on CPU speed
   * Threads = 1            -> single-threaded search is deterministic
@@ -9,16 +13,19 @@ Reproducibility choices (all recorded in the output):
   * engine identity is written to every row; verify the build with
     `stockfish bench` (official sf_19 prints "Nodes searched  : 2497913")
 
-Both players are analysed, so the suspect's opponents in the same games
-serve as a comparison group.
-
 Requires: python3 -m pip install chess pandas
 
 Usage:
-  python3 -I engine_ranks.py games.pgn SUSPECT /path/to/stockfish \
+  python3 -I tools/engine_ranks.py games.pgn PLAYER /path/to/stockfish \
       --depth 20 --multipv 5 --workers 4 --out ranks.csv
 Then:
-  python3 -I engine_ranks.py --summarise ranks.csv SUSPECT
+  python3 -I tools/engine_ranks.py --summarise ranks.csv --phase-breaks 10,20
+
+PLAYER is matched case-insensitively against the White/Black headers (Lichess
+usernames are case-insensitive). Games in which PLAYER does not appear are
+skipped with a warning. --phase-breaks gives the last game number of each
+phase; the default 10,20 matches windows E (games 1..K) and L (K+1..N) of the
+Study 1 plan with K=10, N=20, plus a final open-ended phase.
 """
 import argparse
 import csv
@@ -77,15 +84,23 @@ def analyse_position(engine, fen, played_uci, depth, multipv):
     )
 
 
-def positions_from_pgn(pgn_path, suspect):
-    out = []
+def positions_from_pgn(pgn_path, player):
+    target = player.lower()
+    out, skipped = [], 0
     with open(pgn_path) as fh:
         while True:
             game = chess.pgn.read_game(fh)
             if game is None:
                 break
             h = game.headers
-            suspect_color = chess.WHITE if h["White"] == suspect else chess.BLACK
+            white, black = h.get("White", ""), h.get("Black", "")
+            if white.lower() == target:
+                focal_color = chess.WHITE
+            elif black.lower() == target:
+                focal_color = chess.BLACK
+            else:
+                skipped += 1
+                continue
             board = game.board()
             for ply, node in enumerate(game.mainline(), start=1):
                 mover = board.turn
@@ -93,13 +108,16 @@ def positions_from_pgn(pgn_path, suspect):
                     game_id=h["GameId"], start_utc=f'{h["UTCDate"]} {h["UTCTime"]}',
                     ply=ply, move_no=(ply + 1) // 2,
                     color="w" if mover == chess.WHITE else "b",
-                    player=h["White"] if mover == chess.WHITE else h["Black"],
-                    is_suspect=int(mover == suspect_color),
+                    player=white if mover == chess.WHITE else black,
+                    is_focal=int(mover == focal_color),
                     san=board.san(node.move), uci=node.move.uci(),
                     n_legal=board.legal_moves.count(),
                     fen=board.fen(),
                 ))
                 board.push(node.move)
+    if skipped:
+        print(f"warning: skipped {skipped} game(s) without the focal player",
+              file=sys.stderr)
     return out
 
 
@@ -127,7 +145,9 @@ def _work(pos):
 
 
 def run(args):
-    positions = positions_from_pgn(args.pgn, args.suspect)
+    positions = positions_from_pgn(args.pgn, args.player)
+    if not positions:
+        sys.exit("no positions: the focal player appears in no game of the PGN")
     print(f"{len(positions)} positions; depth {args.depth}, MultiPV {args.multipv}, "
           f"{args.workers} worker(s)", file=sys.stderr)
     with mp.Pool(args.workers, initializer=_init,
@@ -144,10 +164,18 @@ def run(args):
     print(f"wrote {args.out}", file=sys.stderr)
 
 
-def summarise(csv_path, suspect):
+def phase_labels(breaks):
+    """[10, 20] -> bins (0,10], (10,20], (20,inf) with labels 'games 1-10', ..."""
+    edges = [0, *breaks, float("inf")]
+    labels = [f"games {lo + 1}-{hi}" for lo, hi in zip(edges[:-2], edges[1:-1])]
+    labels.append(f"games {breaks[-1] + 1}+")
+    return edges, labels
+
+
+def summarise(csv_path, breaks):
     import pandas as pd
     d = pd.read_csv(csv_path)
-    d["who"] = d["is_suspect"].map({1: "suspect", 0: "opponents"})
+    d["who"] = d["is_focal"].map({1: "focal", 0: "opponents"})
     order = sorted(d[["start_utc", "game_id"]].drop_duplicates().itertuples(index=False))
     seq = {g: i + 1 for i, (_, g) in enumerate(order)}
     d["game_seq"] = d["game_id"].map(seq)
@@ -167,18 +195,17 @@ def summarise(csv_path, suspect):
             acpl=round(g["cp_loss"].clip(upper=1000).mean(), 1) if n else None,
         ))
 
-    inf = d[d["informative"]]
     print(f"Engine: {d['engine'].iloc[0]} | depth {d['depth'].iloc[0]} | "
           f"MultiPV {d['multipv'].iloc[0]} | Threads 1")
     print(f"Informative = ply > {OPENING_PLIES}, >1 legal move, |best eval| <= "
           f"{SATURATION_CP} cp\n")
+    edges, labels = phase_labels(breaks)
+    d["phase"] = pd.cut(d["game_seq"], edges, labels=labels)
+    inf = d[d["informative"]]
     print("Per game (informative positions):")
     print(inf.groupby(["game_seq", "game_id", "who"]).apply(agg, include_groups=False)
              .to_string())
     print("\nPooled by phase:")
-    d["phase"] = pd.cut(d["game_seq"], [0, 6, 14, 99],
-                        labels=["games 1-6", "games 7-14", "game 15+"])
-    inf = d[d["informative"]]
     print(inf.groupby(["phase", "who"], observed=True).apply(agg, include_groups=False)
              .to_string())
     om = d[d["only_move"]]
@@ -188,10 +215,10 @@ def summarise(csv_path, suspect):
     else:
         print(om.groupby(["phase", "who"], observed=True).apply(agg, include_groups=False)
                 .to_string())
-    # longest run of consecutive top-1 moves per game (suspect), all plies
-    print("\nLongest run of consecutive top-1 moves (all of his moves, opening included):")
-    susp = d[d["is_suspect"] == 1].sort_values(["game_seq", "ply"])
-    for gid, g in susp.groupby("game_id", sort=False):
+    # longest run of consecutive top-1 moves per game (focal player), all plies
+    print("\nLongest run of consecutive top-1 moves (focal player, opening included):")
+    focal = d[d["is_focal"] == 1].sort_values(["game_seq", "ply"])
+    for gid, g in focal.groupby("game_id", sort=False):
         best = run = 0
         for r in g["rank"]:
             run = run + 1 if r == 1 else 0
@@ -199,24 +226,36 @@ def summarise(csv_path, suspect):
         print(f"  game {seq[gid]:>2} {gid}: {best} of {len(g)}")
 
 
+def parse_breaks(s):
+    try:
+        b = [int(x) for x in s.split(",") if x.strip()]
+    except ValueError:
+        raise argparse.ArgumentTypeError("phase breaks must be integers, e.g. 10,20")
+    if not b or any(x <= 0 for x in b) or b != sorted(set(b)):
+        raise argparse.ArgumentTypeError("phase breaks must be increasing positive integers")
+    return b
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("pgn", nargs="?")
-    p.add_argument("suspect", nargs="?")
+    p.add_argument("player", nargs="?", help="focal player's username")
     p.add_argument("engine", nargs="?")
     p.add_argument("--depth", type=int, default=20)
     p.add_argument("--multipv", type=int, default=5)
     p.add_argument("--hash", type=int, default=512)
     p.add_argument("--workers", type=int, default=max(1, mp.cpu_count() - 1))
     p.add_argument("--out", default="ranks.csv")
-    p.add_argument("--summarise", nargs=2, metavar=("RANKS_CSV", "SUSPECT"))
+    p.add_argument("--summarise", metavar="RANKS_CSV")
+    p.add_argument("--phase-breaks", type=parse_breaks, default=[10, 20],
+                   help="last game number of each phase (default: 10,20)")
     a = p.parse_args()
     if a.summarise:
-        summarise(*a.summarise)
+        summarise(a.summarise, a.phase_breaks)
     else:
-        if not (a.pgn and a.suspect and a.engine):
-            p.error("pgn, suspect and engine are required")
+        if not (a.pgn and a.player and a.engine):
+            p.error("pgn, player and engine are required")
         run(a)
 
 
