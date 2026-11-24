@@ -12,6 +12,39 @@
 
 ---
 
+## Contents
+
+- [0. Notation](#0-notation)
+- [1. Estimand](#1-estimand)
+- [2. Hypothesis and test](#2-hypothesis-and-test)
+- [3. Data and cohort](#3-data-and-cohort)
+  - [3.1 Sources](#31-sources)
+  - [3.2 Time control](#32-time-control)
+  - [3.3 Cohort window](#33-cohort-window)
+  - [3.4 Eligibility, in order (counts reported at each step)](#34-eligibility-in-order-counts-reported-at-each-step)
+- [4. Exposure](#4-exposure)
+- [5. Adjustment set](#5-adjustment-set)
+- [6. Outcome coding](#6-outcome-coding)
+  - [6.1 API outcome (primary)](#61-api-outcome-primary)
+  - [6.2 Dump-based secondary outcome: rules infraction](#62-dump-based-secondary-outcome-rules-infraction)
+- [7. Natural experiment: opponent strength as near-random](#7-natural-experiment-opponent-strength-as-near-random)
+- [8. Models](#8-models)
+  - [8.1 Primary model](#81-primary-model)
+  - [8.2 Effect sizes reported](#82-effect-sizes-reported)
+  - [8.3 Dose–response (exploratory)](#83-doseresponse-exploratory)
+  - [8.4 Effect modification (pre-specified secondary)](#84-effect-modification-pre-specified-secondary)
+  - [8.5 Precision (illustrative; base rates are assumptions, not data)](#85-precision-illustrative-base-rates-are-assumptions-not-data)
+- [9. Robustness and sensitivity (all reported, none confirmatory)](#9-robustness-and-sensitivity-all-reported-none-confirmatory)
+- [10. Quantitative bias analysis: detection that depends on exposure](#10-quantitative-bias-analysis-detection-that-depends-on-exposure)
+- [11. Engine-proxy substudy (small subsample)](#11-engine-proxy-substudy-small-subsample)
+- [12. Procedure and reproducibility](#12-procedure-and-reproducibility)
+- [13. Facts](#13-facts)
+- [14. Decisions (all adopted; signed off by David on 2026-11-24)](#14-decisions-all-adopted-signed-off-by-david-on-2026-11-24)
+- [15. Changes](#15-changes)
+  - [15.1 Changelog before the freeze](#151-changelog-before-the-freeze)
+  - [15.2 Amendments after the freeze (prereg-v1.0)](#152-amendments-after-the-freeze-prereg-v10)
+- [16. Caveats for the write-up](#16-caveats-for-the-write-up)
+
 ## 0. Notation
 
 Look up any symbol here first. The definitions aim to make the equations readable, not to be fully rigorous; the section named in the last column has the details. Subscript $i$ indexes accounts and $j$ indexes an account's counted games (§3.2) in time order.
@@ -384,6 +417,7 @@ The opponents are the reference group, as in the single-account study.
 | 2026-11-24 | §1, 3.2, 7, 8.5, 9–11 | **Typographical erratum, rendering only; meaning unchanged.** Changed LaTeX that GitHub's math renderer mangles, because Markdown consumes the backslash before punctuation, or reads `*` as emphasis: `\{ \}` became `\lbrace \rbrace`, `\,` became `\thinspace`, `\;` became `\ `, `^*` became `^{\ast}`, and the §8.5 column headers `0.5\%`/`2\%` became `0.005`/`0.02`. Reported by David. | Display bug | No (no cohort outcome data accessed) |
 | 2026-11-24 | new §0, §1 | **Clarification, presentation only; design unchanged.** Added a §0 notation table that defines every symbol, with explicit definitions of $\mathrm{Se}$ and $\mathrm{Sp}$ and the total-probability identity behind the §1 equation. Removed the leftover spacing commands around "+" in the §1 equation. Requested by David. | Readability | No (no cohort outcome data accessed) |
 | 2026-11-24 | §0 | **Clarification, presentation only.** Added a note on the star convention ($Y^{\ast}$ is observed, $C$ is the truth). Requested by David. | Readability | No (no cohort outcome data accessed) |
+| 2026-11-24 | top | **Presentation only.** Added a linked table of contents. Requested by David. | Navigation | No (no cohort outcome data accessed) |
 
 ## 16. Caveats for the write-up
 

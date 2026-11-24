@@ -6,6 +6,16 @@ The API reports flags but no ban dates. Repeated pulls give bounds instead: last
 first seen flagged. The design argument (cadence, sample size, threats) is in
 [`docs/ban_panel.md`](../docs/ban_panel.md).
 
+## Contents
+
+- [Install (Debian)](#install-debian)
+- [Use](#use)
+  - [Live smoke test (do this first)](#live-smoke-test-do-this-first)
+  - [Blinding](#blinding)
+- [Cron (recommended cadence: twice weekly, then weekly)](#cron-recommended-cadence-twice-weekly-then-weekly)
+- [What gets written](#what-gets-written)
+- [Reading it in R](#reading-it-in-r)
+
 ## Install (Debian)
 
 ```bash

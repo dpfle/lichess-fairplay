@@ -17,6 +17,18 @@ This serves two purposes:
   of accounts that were flagged and then closed. A single end-of-study pull would code these
   as "closed, no ToS" (see §2).
 
+## Contents
+
+- [1. API facts this relies on](#1-api-facts-this-relies-on)
+- [2. What a snapshot can and cannot tell us](#2-what-a-snapshot-can-and-cannot-tell-us)
+- [3. Event definitions (what banpanel diff writes)](#3-event-definitions-what-banpanel-diff-writes)
+- [4. Cadence](#4-cadence)
+- [5. Sample size](#5-sample-size)
+- [6. Rate budget](#6-rate-budget)
+- [7. Seed list: start soon](#7-seed-list-start-soon)
+- [8. Blinding and the Study 1 pre-registration](#8-blinding-and-the-study-1-pre-registration)
+- [9. Threats and limits](#9-threats-and-limits)
+
 ## 1. API facts this relies on
 
 These come from the API spec and lila source (master, read 2026-11-24). The "Verify Lichess

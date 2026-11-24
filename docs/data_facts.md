@@ -8,6 +8,25 @@ memory.
 
 Compiled 2026-11-24 and updated the same day with live checks. No outcome data (ban flags of any real cohort) was looked at.
 
+## Contents
+
+- [Status labels](#status-labels)
+- [Pinned sources](#pinned-sources)
+- [1. Monthly game dumps](#1-monthly-game-dumps)
+  - [1.1 Files, naming, checksums](#11-files-naming-checksums)
+  - [1.2 Which games are in a dump](#12-which-games-are-in-a-dump)
+  - [1.3 PGN headers (exporter at db@400f124)](#13-pgn-headers-exporter-at-db400f124)
+- [2. Users API (ban outcome)](#2-users-api-ban-outcome)
+  - [2.1 Endpoint](#21-endpoint)
+  - [2.2 Rate limits](#22-rate-limits)
+  - [2.3 Fields and what they mean](#23-fields-and-what-they-mean)
+- [3. Rating system](#3-rating-system)
+  - [3.1 How new players are paired (affects the natural-experiment idea)](#31-how-new-players-are-paired-affects-the-natural-experiment-idea)
+- [4. Identifying true new accounts](#4-identifying-true-new-accounts)
+- [Live check results (2026-11-24)](#live-check-results-2026-11-24)
+- [Local checks to run](#local-checks-to-run)
+- [Still unverified (to-do)](#still-unverified-to-do)
+
 ## Status labels
 
 | Label | Meaning |

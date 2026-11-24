@@ -19,6 +19,23 @@ file, D18 = rated games without RatingDiff, R1 = every perf starts at 1500, …)
 
 ---
 
+## Contents
+
+- [Commands for David (Debian, from the repo root)](#commands-for-david-debian-from-the-repo-root)
+  - [0. Set up and run the tests (synthetic data, a few seconds)](#0-set-up-and-run-the-tests-synthetic-data-a-few-seconds)
+  - [1. Smoke test on real slices (about 1 minute, about 270 MB downloaded)](#1-smoke-test-on-real-slices-about-1-minute-about-270-mb-downloaded)
+  - [2. Full months for the primary cohort (2025-03 to 2025-05 pooled; dumps 2024-12 to 2025-07, plan §3.3)](#2-full-months-for-the-primary-cohort-2025-03-to-2025-05-pooled-dumps-2024-12-to-2025-07-plan-33)
+  - [3. Read the tables in R](#3-read-the-tables-in-r)
+- [Stage 1: fairplay extract](#stage-1-fairplay-extract)
+  - [Why mawk + pyarrow (tool choice)](#why-mawk--pyarrow-tool-choice)
+- [Stages 2-3: fairplay cohort](#stages-2-3-fairplay-cohort)
+  - [Which games count (plan §3.2, D10)](#which-games-count-plan-32-d10)
+  - [Cohort rules (plan §3.4), in order](#cohort-rules-plan-34-in-order)
+  - [Exposures (exposure, one row per account × K, plan §4)](#exposures-exposure-one-row-per-account--k-plan-4)
+  - [Tables written](#tables-written)
+- [Design notes (all fixed by plan v1.0, prereg-v1.0)](#design-notes-all-fixed-by-plan-v10-prereg-v10)
+- [Layout](#layout)
+
 ## Commands for David (Debian, from the repo root)
 
 ### 0. Set up and run the tests (synthetic data, a few seconds)

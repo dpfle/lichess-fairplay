@@ -16,6 +16,24 @@ victims of cheaters) are cheap and have cleaner identification than Study 1 itse
 
 ---
 
+## Contents
+
+- [1. How Lichess detects cheating](#1-how-lichess-detects-cheating)
+- [2. Literature](#2-literature)
+  - [2.1 Detection statistics](#21-detection-statistics)
+  - [2.2 Prevalence](#22-prevalence)
+  - [2.3 Why people cheat: competition, winning and losing](#23-why-people-cheat-competition-winning-and-losing)
+  - [2.4 Rating-system design](#24-rating-system-design)
+  - [2.5 Methods for detection bias and outcome misclassification](#25-methods-for-detection-bias-and-outcome-misclassification)
+- [3. What makes Study 1 novel](#3-what-makes-study-1-novel)
+- [4. Further studies, ranked](#4-further-studies-ranked)
+  - [A. Victims of cheaters: does losing to a cheater make you quit, or cheat? (rank 1)](#a-victims-of-cheaters-does-losing-to-a-cheater-make-you-quit-or-cheat-rank-1)
+  - [B. Time to detection: a prospective interval-censored ban panel (rank 2)](#b-time-to-detection-a-prospective-interval-censored-ban-panel-rank-2)
+  - [C. How many cheaters go uncaught? PU estimation of detection sensitivity (rank 3)](#c-how-many-cheaters-go-uncaught-pu-estimation-of-detection-sensitivity-rank-3)
+  - [D. Round numbers as goals: do players cheat to cross rating milestones? (rank 4)](#d-round-numbers-as-goals-do-players-cheat-to-cross-rating-milestones-rank-4)
+  - [E. Counterfactual rating policy: what would a Chess.com-style start change? (rank 5)](#e-counterfactual-rating-policy-what-would-a-chesscom-style-start-change-rank-5)
+- [5. Open items to verify](#5-open-items-to-verify)
+
 ## 1. How Lichess detects cheating
 
 | Component | What is public | Source |
