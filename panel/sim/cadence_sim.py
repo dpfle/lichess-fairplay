@@ -1,4 +1,6 @@
-"""Cadence and sample-size simulation for the ban-status panel.
+"""Stage: INFER (design simulation on synthetic data; reads no real data).
+
+Cadence and sample-size simulation for the ban-status panel.
 
 Question: how much do we lose by observing flag times only at pull dates,
 every `delta` days, instead of exactly, and how many accounts do we need?

@@ -1,4 +1,6 @@
-"""Stage 1: stream one monthly dump -> headers-only Parquet, one row per game.
+"""Stage: WRANGLE (data processing, outcome-free). Run order: extract, cohort, sources, then cohort again.
+
+Step 1: stream one monthly dump -> headers-only Parquet, one row per game.
 
     source (local .pgn.zst, or HTTPS stream)
       -> Python reader thread (SHA-256 of the compressed bytes, on the fly)

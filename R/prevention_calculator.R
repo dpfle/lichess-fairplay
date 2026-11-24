@@ -1,3 +1,4 @@
+# Stage: DESCRIBE (plug-in arithmetic on published figures; reads no data)
 # prevention_calculator.R
 #
 # Plug-in calculator: what a design change to new players' start (e.g. letting

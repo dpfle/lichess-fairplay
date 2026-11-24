@@ -1,4 +1,5 @@
 # pgn_headers.awk: Lichess PGN (headers, optionally movetext) -> one TSV row per game.
+# Stage: WRANGLE (data processing, outcome-free). Used by `fairplay extract`.
 #
 # Portable POSIX awk; tested with mawk 1.3.4 (Debian's default awk) and gawk 5,
 # which give byte-identical output. Run with LC_ALL=C. Variables (-v):

@@ -1,13 +1,16 @@
 # Lichess fair-play research
 
-| Path | What |
-|---|---|
-| [`docs/analysis_plan.md`](docs/analysis_plan.md) | Study 1 pre-registered analysis plan (v1.0, frozen) |
-| [`docs/data_facts.md`](docs/data_facts.md) | Verified facts about the dumps, the users API and the rating system |
-| [`docs/landscape.md`](docs/landscape.md) | Research landscape for Lichess fair play |
-| [`docs/prevention_valuation.md`](docs/prevention_valuation.md) | Why prevention vs detection matters, with sourced figures ([`R/prevention_calculator.R`](R/prevention_calculator.R)) |
-| [`docs/plan_checks.md`](docs/plan_checks.md) | Outcome-free live checks of the open analysis-plan decisions ([`tools/plan_checks/`](tools/plan_checks/)) |
-| [`pipeline/`](pipeline/README.md) | Study 1 stages 1-3: PGN header extraction, new-account cohort, early-adversity exposure (outcome-free) |
-| [`panel/`](panel/README.md) | Ban-status panel: scheduled snapshots of ToS/closed status, interval-censored flag times (design: [`docs/ban_panel.md`](docs/ban_panel.md)) |
-| [`tools/verify_facts.py`](tools/verify_facts.py) | Small live checks of dump format and API response shape |
-| [`tools/engine_ranks.py`](tools/engine_ranks.py) | Per-move Stockfish MultiPV rank and centipawn loss for a focal player and their opponents (basis for the plan's engine-proxy substudy, §11) |
+Stages: **WRANGLE** = data processing (outcome-free unless marked), **DESCRIBE** = descriptive summaries,
+**INFER** = models and estimation (not built yet; it follows the outcome pull in the [plan](docs/analysis_plan.md)). Run order: [`pipeline/README.md`](pipeline/README.md).
+
+| Path | Stage | What |
+|---|---|---|
+| [`docs/analysis_plan.md`](docs/analysis_plan.md) | spec for all stages | Study 1 pre-registered analysis plan (v1.0, frozen) |
+| [`docs/data_facts.md`](docs/data_facts.md) | WRANGLE (reference) | Verified facts about the dumps, the users API and the rating system |
+| [`docs/landscape.md`](docs/landscape.md) | none (background) | Research landscape for Lichess fair play |
+| [`docs/prevention_valuation.md`](docs/prevention_valuation.md) | none (background) | Why prevention vs detection matters, with sourced figures ([`R/prevention_calculator.R`](R/prevention_calculator.R)) |
+| [`docs/plan_checks.md`](docs/plan_checks.md) | DESCRIBE | Outcome-free live checks of the open analysis-plan decisions ([`tools/plan_checks/`](tools/plan_checks/)) |
+| [`pipeline/`](pipeline/README.md) | WRANGLE, DESCRIBE (report.md) | Study 1 steps 1-3: PGN header extraction, new-account cohort, early-adversity exposure (outcome-free) |
+| [`panel/`](panel/README.md) | WRANGLE (outcome data) | Ban-status panel: scheduled snapshots of ToS/closed status, interval-censored flag times (design: [`docs/ban_panel.md`](docs/ban_panel.md)) |
+| [`tools/verify_facts.py`](tools/verify_facts.py) | DESCRIBE | Small live checks of dump format and API response shape |
+| [`tools/engine_ranks.py`](tools/engine_ranks.py) | WRANGLE (+ DESCRIBE summary) | Per-move Stockfish MultiPV rank and centipawn loss for a focal player and their opponents (basis for the plan's engine-proxy substudy, §11) |

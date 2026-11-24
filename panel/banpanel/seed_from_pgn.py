@@ -1,4 +1,6 @@
-"""Stopgap seed builder: candidate new rapid accounts from one PGN dump month.
+"""Stage: WRANGLE (data processing, outcome-free).
+
+Stopgap seed builder: candidate new rapid accounts from one PGN dump month.
 
 Reads PGN (or only its header lines) on stdin and writes a CSV of players whose
 rated rapid game shows the signature of a brand-new rapid rating: Elo exactly

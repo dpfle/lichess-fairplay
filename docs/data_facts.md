@@ -1,5 +1,7 @@
 # Data and API facts: what is verified, and how
 
+> **Stage: WRANGLE (reference).** Facts about the dumps and the API that the pipeline relies on.
+
 Study 1 (does a crushing start on a new account raise the risk of a later
 fair-play ban?) relies on facts about the Lichess game dumps, the users API,
 and the rating system. This file records each fact with its status and source,

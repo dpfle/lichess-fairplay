@@ -1,4 +1,6 @@
-"""Outcome-free API follow-up of a random sample of 2025-06 rapid-perf starters (NOT a cohort month).
+"""Stage: WRANGLE (data processing, outcome-free).
+
+Outcome-free API follow-up of a random sample of 2025-06 rapid-perf starters (NOT a cohort month).
 Uses only /api/games/user (no /api/users, no ToS fields). Raw NDJSON cached per user."""
 import json, os, random, sys, time, urllib.request, urllib.error
 import pandas as pd

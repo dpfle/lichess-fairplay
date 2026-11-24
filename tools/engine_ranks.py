@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Engine-rank analysis: where did each played move rank in Stockfish's MultiPV list?
+"""Stage: WRANGLE (data processing, outcome-free): per-move engine features; --summarise is DESCRIBE.
+
+Engine-rank analysis: where did each played move rank in Stockfish's MultiPV list?
 
 Account-agnostic. The focal player is given on the command line; nothing about
 any particular account is built in. Both sides of every game are analysed, so

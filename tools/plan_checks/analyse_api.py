@@ -1,3 +1,4 @@
+# Stage: DESCRIBE (descriptive summaries, outcome-free).
 import json, os, glob, numpy as np, pandas as pd
 users = [l.strip() for l in open("data/apisample_users.csv")]
 JUNE = pd.Timestamp("2025-06-01", tz="UTC").value//10**6

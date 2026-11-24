@@ -1,4 +1,6 @@
-"""Raw cache, Parquet snapshots, seeds and the manifest.
+"""Stage: WRANGLE (data collection; reads ban outcomes, blinded by default).
+
+Raw cache, Parquet snapshots, seeds and the manifest.
 
 Layout (paths from config.toml):
   cache/panel/<run_id>/batch_00001.json.gz   raw responses + request metadata (source of truth)

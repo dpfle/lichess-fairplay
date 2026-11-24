@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Empirical checks for docs/data_facts.md, run on tiny samples only.
+"""Stage: DESCRIBE (descriptive summaries, outcome-free).
+
+Empirical checks for docs/data_facts.md, run on tiny samples only.
 
 Two subcommands, both stdlib-only (Python >= 3.9). Streaming a dump also
 needs the `zstd` CLI (Debian: `sudo apt install zstd`).

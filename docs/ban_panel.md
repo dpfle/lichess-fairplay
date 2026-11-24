@@ -1,5 +1,7 @@
 # Ban-status panel: design note
 
+> **Stage: WRANGLE (outcome data).** Design note for the ban-status panel.
+
 *Status: draft, 2026-11-24. Tool: [`panel/`](../panel/README.md). Simulation:
 [`panel/sim/cadence_sim.py`](../panel/sim/cadence_sim.py).*
 

@@ -1,4 +1,6 @@
-"""Glicko-2 single-game update with Lichess's constants.
+"""Stage: WRANGLE (data processing, outcome-free). Helper for `fairplay cohort`.
+
+Glicko-2 single-game update with Lichess's constants.
 
 Used for two things only:
   * the provisional-start check (is a first rapid game's RatingDiff consistent

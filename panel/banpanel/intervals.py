@@ -1,4 +1,6 @@
-"""Derive interval-censored event times from the snapshot panel.
+"""Stage: WRANGLE (data collection; reads ban outcomes, blinded by default).
+
+Derive interval-censored event times from the snapshot panel.
 
 Notation: for each account the event time T lies in (L, R].
   L = last pull at which the account was seen in the "before" state

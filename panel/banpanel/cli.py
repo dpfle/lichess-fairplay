@@ -1,4 +1,6 @@
-"""Command-line entry point: python -m banpanel <command> [options]
+"""Stage: WRANGLE (data collection; reads ban outcomes, blinded by default).
+
+Command-line entry point: python -m banpanel <command> [options]
 
   seed     add a list of usernames to the panel (immutable seed file)
   plan     show what a pull would do (batches, duration, rate budget); no requests

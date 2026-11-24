@@ -1,5 +1,7 @@
 # Why prevention is worth measuring
 
+> **Stage: none.** Background and motivation, not a pipeline step.
+
 *Motivation section for the README and write-ups. Figures are published numbers, each linked.
 Tags: **[V]** read from the primary source (here or in `docs/landscape.md`); **[S]** read from a
 search excerpt or press coverage because the primary page blocks automated fetches, so check it

@@ -1,4 +1,6 @@
-"""Stream a byte-prefix of a Lichess .pgn.zst dump from stdin; write one TSV row per game (all speeds).
+"""Stage: WRANGLE (data processing, outcome-free).
+
+Stream a byte-prefix of a Lichess .pgn.zst dump from stdin; write one TSV row per game (all speeds).
 Header-only plus a ply count from movetext. Does NOT keep Termination except Abandoned/Normal/Time flags
 (no rules-infraction tabulation before prereg freeze)."""
 import sys, io, re, time, zstandard

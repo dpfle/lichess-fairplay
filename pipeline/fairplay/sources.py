@@ -1,4 +1,6 @@
-"""Game sources from the API, for the pool-only natural experiment (plan §5, §7).
+"""Stage: WRANGLE (data processing, outcome-free). Run order: extract, cohort, sources, then cohort again.
+
+Game sources from the API, for the pool-only natural experiment (plan §5, §7).
 
     python -m fairplay sources --config pipeline/config/study1.toml
 

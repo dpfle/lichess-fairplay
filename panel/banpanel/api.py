@@ -1,4 +1,6 @@
-"""Polite client for POST /api/users (bulk user lookup).
+"""Stage: WRANGLE (data collection; reads ban outcomes, blinded by default).
+
+Polite client for POST /api/users (bulk user lookup).
 
 Facts this relies on (lila master, verified in source 2026-11-24; see
 docs/data_facts.md once merged):

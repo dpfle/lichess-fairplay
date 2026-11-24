@@ -1,4 +1,4 @@
-# pipeline/: Study 1 stages 1-3 (headers → cohort → exposure)
+# pipeline/: Study 1 steps 1-3 (headers → cohort → exposure)
 
 Outcome-free tooling for [Study 1](../docs/analysis_plan.md): extract PGN headers
 from the monthly dumps, build the cohort of true new rapid accounts, and compute
@@ -7,11 +7,19 @@ early-adversity exposures with settled-rating and activity covariates.
 detection signal (`Termination "Rules infraction"`) is dropped from game
 sequences and masked in every output until the plan is tagged `prereg-v1.0`.
 
-```
-stage 1  python -m fairplay extract   one dump month  -> data/games/month=YYYY-MM/games.parquet (+ manifest.json)
-stage 2-3 python -m fairplay cohort   config (TOML)   -> data/study1/<run>/study1.duckdb, *.parquet, report.md, manifest.json
-sources  python -m fairplay sources  cohort run      -> data/study1/game_sources/game_sources.parquet (then re-run cohort)
-```
+**Stage map.** Every script and doc in the repo opens with a one-line stage label:
+**WRANGLE** (data processing, outcome-free), **DESCRIBE** (descriptive summaries)
+or **INFER** (models and estimation). Steps 1-3 below are all WRANGLE. Run order:
+
+| Order | Command | File | Stage | Writes |
+|---|---|---|---|---|
+| 1 | `python -m fairplay extract` | `fairplay/extract.py` (+ `pgn_headers.awk`) | WRANGLE | `data/games/month=YYYY-MM/games.parquet` (+ `manifest.json`) |
+| 2 | `python -m fairplay cohort` | `fairplay/cohort.py` (+ `glicko2.py`) | WRANGLE | `data/study1/<run>/study1.duckdb`, `*.parquet`, `manifest.json` |
+| 2 | (same command) | `fairplay/report.py` | DESCRIBE | `data/study1/<run>/report.md` (count tables) |
+| 3 | `python -m fairplay sources` | `fairplay/sources.py` | WRANGLE | `data/study1/game_sources/game_sources.parquet` |
+| 4 | `python -m fairplay cohort` again | `fairplay/cohort.py` | WRANGLE | the same tables, with the source-based columns filled |
+| 5 | not built yet | R scripts | INFER | models from [plan](../docs/analysis_plan.md) §8 onward, run only after outcomes are pulled |
+
 
 Facts this code relies on are cited by their ids in
 [`docs/data_facts.md`](../docs/data_facts.md) (D11 = games out of order in a
@@ -26,9 +34,9 @@ file, D18 = rated games without RatingDiff, R1 = every perf starts at 1500, …)
   - [1. Smoke test on real slices (about 1 minute, about 270 MB downloaded)](#1-smoke-test-on-real-slices-about-1-minute-about-270-mb-downloaded)
   - [2. Full months for the primary cohort (2025-03 to 2025-05 pooled; dumps 2024-12 to 2025-07, plan §3.3)](#2-full-months-for-the-primary-cohort-2025-03-to-2025-05-pooled-dumps-2024-12-to-2025-07-plan-33)
   - [3. Read the tables in R](#3-read-the-tables-in-r)
-- [Stage 1: fairplay extract](#stage-1-fairplay-extract)
+- [Step 1: fairplay extract](#step-1-fairplay-extract)
   - [Why mawk + pyarrow (tool choice)](#why-mawk--pyarrow-tool-choice)
-- [Stages 2-3: fairplay cohort](#stages-2-3-fairplay-cohort)
+- [Steps 2-3: fairplay cohort](#steps-2-3-fairplay-cohort)
   - [Which games count (plan §3.2, D10)](#which-games-count-plan-32-d10)
   - [Cohort rules (plan §3.4), in order](#cohort-rules-plan-34-in-order)
   - [Exposures (exposure, one row per account × K, plan §4)](#exposures-exposure-one-row-per-account--k-plan-4)
@@ -141,7 +149,7 @@ table always work.
 
 ---
 
-## Stage 1: `fairplay extract`
+## Step 1: `fairplay extract`
 
 ```
 local .pgn.zst or HTTPS ─► Python reader thread (SHA-256 on the fly) ─► zstd -dc ─► mawk -f pgn_headers.awk ─► pyarrow CSV stream ─► Parquet (zstd)
@@ -192,7 +200,7 @@ benchmark. Streaming from database.lichess.org was network-bound there
 
 Parquet is about 25 bytes per game (synthetic), so about 2.5 GB per month.
 
-## Stages 2-3: `fairplay cohort`
+## Steps 2-3: `fairplay cohort`
 
 All logic is DuckDB SQL (`fairplay/cohort.py`), so it runs out-of-core on full
 months. A scale test on 80M synthetic games (four 20M-game months) took 24 s
@@ -304,9 +312,9 @@ swiss shares and the pool-only instrument above are pre-registered (plan §3.2,
 
 ```
 pipeline/
-  fairplay/extract.py       stage 1 (CLI: python -m fairplay extract)
+  fairplay/extract.py       step 1 (CLI: python -m fairplay extract)
   fairplay/pgn_headers.awk  header parser (POSIX awk)
-  fairplay/cohort.py        stages 2-3 SQL (CLI: python -m fairplay cohort)
+  fairplay/cohort.py        steps 2-3 SQL (CLI: python -m fairplay cohort)
   fairplay/sources.py       API game sources (CLI: python -m fairplay sources)
   fairplay/report.py        Markdown count tables
   fairplay/glicko2.py       Glicko-2 one-game update (start band test, synthetic data)

@@ -1,5 +1,7 @@
 # Research landscape: fair play on Lichess
 
+> **Stage: none.** Background reading, not a pipeline step.
+
 *Compiled 2026-11-24 from web sources read that day. Every claim links a source. Items marked
 **[unverified]** were not confirmed from a primary source and should not be relied on until they are.
 Exact API fields and dump formats are covered by the separate data-verification work and are

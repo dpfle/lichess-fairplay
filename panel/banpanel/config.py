@@ -1,4 +1,6 @@
-"""Load and validate the panel configuration (TOML)."""
+"""Stage: WRANGLE (data collection; reads ban outcomes, blinded by default).
+
+Load and validate the panel configuration (TOML)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""Stages 2-3: new-account cohort, first-K exposure, settled rating, activity.
+"""Stage: WRANGLE (data processing, outcome-free). Run order: extract, cohort, sources, then cohort again.
+
+Steps 2-3: new-account cohort, first-K exposure, settled rating, activity.
 
 Reads stage-1 Parquet for the cohort month(s) plus lookback and follow-up
 months, and writes one DuckDB database (plus Parquet copies of each table) to

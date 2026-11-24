@@ -1,5 +1,7 @@
 # banpanel: repeated ban-status snapshots
 
+> **Stage: WRANGLE (outcome data).** Collects ban outcomes; summaries stay blinded by default.
+
 `banpanel` polls the Lichess users API for a fixed list of accounts on a schedule and
 turns the snapshots into **interval-censored** times to a ToS flag and to account closure.
 The API reports flags but no ban dates. Repeated pulls give bounds instead: last seen clean,

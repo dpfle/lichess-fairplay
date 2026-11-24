@@ -1,4 +1,6 @@
-"""Shared helpers: months, provenance, manifests."""
+"""Stage: WRANGLE (data processing, outcome-free). Shared helpers for every pipeline step.
+
+Shared helpers: months, provenance, manifests."""
 from __future__ import annotations
 
 import datetime as dt

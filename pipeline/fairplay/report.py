@@ -1,4 +1,6 @@
-"""Markdown count tables for a cohort run (outcome-free)."""
+"""Stage: DESCRIBE (descriptive summaries, outcome-free). Called by `fairplay cohort`.
+
+Markdown count tables for a cohort run (outcome-free)."""
 from __future__ import annotations
 
 import datetime as dt

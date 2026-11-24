@@ -1,5 +1,7 @@
 # Live checks of the 11 open plan decisions (outcome-free)
 
+> **Stage: DESCRIBE.** Outcome-free live checks of the plan decisions.
+
 Run 2026-11-24, 04:05–04:30 UTC, against small live samples. The point was to check each open decision in PR 2 (`docs/analysis_plan.md`, §14) before David answers them.
 
 **Outcome rule.** No ban, ToS or closure status was looked up for any account in the candidate cohort months (2025-03 to 2025-05). The checks used:
