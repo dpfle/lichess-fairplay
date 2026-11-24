@@ -1,0 +1,22 @@
+[project]
+name = "fairplay"
+version = "0.1.0"
+description = "Lichess fair-play research pipeline: header extraction, cohort, exposure (Study 1)"
+requires-python = ">=3.11"
+dependencies = ["pyarrow>=14", "duckdb>=1.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["fairplay"]
+
+[tool.setuptools.package-data]
+fairplay = ["pgn_headers.awk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

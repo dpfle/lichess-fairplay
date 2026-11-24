@@ -1,0 +1,64 @@
+# Study 1 cohort + exposure configuration (stages 2-3).
+# Defaults follow docs/analysis_plan.md v0.2 (§3-§5, §9) with the recommended
+# answers to its open decisions. Paths are relative to the repo root.
+# Nothing here pulls or reads outcome data.
+
+[data]
+games_root = "data/games"                  # stage-1 output: <games_root>/month=YYYY-MM/games.parquet
+out_dir = "data/study1/cohort_2025-03"     # this run's tables, report and manifest
+duckdb_memory_limit = "10GB"               # leave room for the OS; DuckDB spills to temp_dir
+duckdb_threads = 4
+temp_dir = "data/tmp/duckdb"
+allow_missing_months = false               # true only for smoke tests on slices
+
+[cohort]
+months = ["2025-03"]          # cohort month(s) M (plan D1). Pooling more months: list them.
+lookback_months = 3           # M-3..M-1: any rated game there => not a new account
+followup_months = 2           # M+1..M+2: games here count toward K and N
+perf = "Rapid"                # Event perf word
+results = ["1-0", "0-1", "1/2-1/2"]   # completed games; "*" never counts as a played game
+start_rating = 1500
+# Start check (plan §3.4 step 3): first rapid game's RatingDiff must be inside the
+# Glicko-2 interval for a fresh 1500/RD 500 rating, over a grid of unknown
+# opponent RDs and the colour advantage, widened by this many points.
+start_check_tolerance = 3
+start_check_own_rd = [500, 550]        # >500 allows for rating-period RD inflation inside lila (unverified)
+start_check_max_delta = 700            # cap on one-game change (believed lila value; unverified)
+keep_missing_diff_first_game = true    # first game without RatingDiff can't be checked: keep, flag
+exclude_bot_accounts = true
+drop_bot_opponent_games = true
+
+[exposure]
+K = [5, 10, 15]               # first-K windows (plan §4, R2)
+K_primary = 10
+N = [15, 20, 30, 50]          # minimum-games grid (plan §3.4 step 5, R2)
+N_primary = 20
+settled_offset = 5            # sensitivity S at game K+5 (plan R5)
+activity_days = 30            # activity window [t0, t0 + 30 d), all perfs
+max_games_kept = 60           # games per account written to games_seq
+# Games that ended "Rules infraction" are dumps' own detection events (data_facts D19).
+# Counting them as losses would leak outcome into exposure; default drops them from
+# the game sequence. PROPOSED plan amendment: David to confirm before the freeze.
+drop_rules_infraction_games = true
+# Rapid games with fewer plies than this are not counted as played: no-show
+# forfeits (mostly Swiss rounds, 0-1 plies, no RatingDiff; live smoke test
+# 2026-11-24). Lichess itself skips the rating update below 2 plies outside
+# tournaments (data_facts D18). PROPOSED: David to confirm. 0 disables.
+min_plies_played = 2
+
+[screens]
+# Reverse-causation exclusion (plan §3.4 step 6, R3)
+rc_score_min = 0.9
+rc_rating_after_K_min = 1900
+rc_strict_score_min = 0.8
+rc_strict_rating_after_K_min = 1800
+# Sandbagging screen (plan §3.4 step 7, D5): losses in the first K that ended
+# within this many plies or by "Abandoned"
+sandbag_max_plies = 10
+sandbag_min_losses = 3
+
+[blind]
+# Outcome-adjacent values stay hidden until the plan is tagged prereg-v1.0.
+# true: "Rules infraction" is recoded to "masked" in every written table and
+# never counted in reports.
+mask_rules_infraction = true

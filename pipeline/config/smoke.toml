@@ -1,0 +1,48 @@
+# Smoke test on byte-capped slices of real dumps (plumbing check, NOT estimates).
+# A slice holds only the first hours of each month, so "new account" and
+# "reached N" are not meaningful here; this run checks formats, joins and that
+# every table and report section is produced from real headers.
+
+[data]
+games_root = "data/games_slice"
+out_dir = "data/study1/smoke"
+duckdb_memory_limit = "4GB"
+duckdb_threads = 4
+temp_dir = "data/tmp/duckdb"
+allow_missing_months = true
+
+[cohort]
+months = ["2025-03"]
+lookback_months = 1
+followup_months = 1
+perf = "Rapid"
+results = ["1-0", "0-1", "1/2-1/2"]
+start_rating = 1500
+start_check_tolerance = 3
+start_check_own_rd = [500, 550]
+start_check_max_delta = 700
+keep_missing_diff_first_game = true
+exclude_bot_accounts = true
+drop_bot_opponent_games = true
+
+[exposure]
+K = [5, 10, 15]
+K_primary = 10
+N = [15, 20, 30, 50]
+N_primary = 20
+settled_offset = 5
+activity_days = 30
+max_games_kept = 60
+drop_rules_infraction_games = true
+min_plies_played = 2
+
+[screens]
+rc_score_min = 0.9
+rc_rating_after_K_min = 1900
+rc_strict_score_min = 0.8
+rc_strict_rating_after_K_min = 1800
+sandbag_max_plies = 10
+sandbag_min_losses = 3
+
+[blind]
+mask_rules_infraction = true

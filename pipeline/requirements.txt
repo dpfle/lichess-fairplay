@@ -1,0 +1,4 @@
+# Python >= 3.11 (tomllib). Tested with Python 3.11 and 3.13, pyarrow 26.0.1, duckdb 2.0.1.
+pyarrow==26.0.1
+duckdb==2.0.1
+pytest==9.2.0
