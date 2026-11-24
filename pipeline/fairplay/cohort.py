@@ -119,6 +119,8 @@ def sql_month(cfg, M: str) -> str:
     sb_plies, sb_min = int(s["sandbag_max_plies"]), int(s["sandbag_min_losses"])
     rc_s, rc_r = float(s["rc_score_min"]), int(s["rc_rating_after_K_min"])
     rcs_s, rcs_r = float(s["rc_strict_score_min"]), int(s["rc_strict_rating_after_K_min"])
+    rca_r = int(s.get("rc_alt_rating_after_K_min", rc_r))
+    sb_loss = "AND (diff < 0 OR diff IS NULL)" if s.get("sandbag_rating_losing_only", True) else ""
     k_max = max(Ks) + sk
     s_cols = ",\n       ".join(
         f"max(rating_after) FILTER (WHERE idx = {n}) AS S{n},\n       (max(idx) >= {n}) AS reached_N{n}" for n in Ns)
@@ -173,16 +175,20 @@ WHERE player IN (SELECT player FROM cand)
 WINDOW w AS (PARTITION BY player ORDER BY ts, game_id);
 
 -- analysis sequence: BOT-opponent (and, by default, rules-infraction) games removed
+-- (plan §3.2 "which games count": >= {min_plies} plies, not "Rules infraction", not vs a BOT;
+--  games without RatingDiff are kept and flagged)
 CREATE OR REPLACE TEMP TABLE seq AS
-SELECT *, row_number() OVER (PARTITION BY player ORDER BY raw_idx) AS idx
-FROM seq_all WHERE true {drop_bot} {drop_ri};
+SELECT * REPLACE (elo - lag(elo + diff) OVER w2 AS chain_gap, (ts = lag(ts) OVER w2) AS ts_tie),
+       row_number() OVER w2 AS idx
+FROM seq_all WHERE true {drop_bot} {drop_ri}
+WINDOW w2 AS (PARTITION BY player ORDER BY raw_idx);
 
--- step 3: start check on the first {perf} game (raw order, before any drops)
+-- step 3: start check on the first counted {perf} game (plan §3.4 step 3)
 CREATE OR REPLACE TEMP TABLE first_game AS
 SELECT player, ts AS g1_ts, elo AS g1_elo, diff AS g1_diff, opp_elo AS g1_opp_elo, colour AS g1_colour,
        score AS g1_score, event_kind AS g1_event_kind, tc_base AS g1_tc_base, tc_inc AS g1_tc_inc,
-       coalesce(opp_title, '') = 'BOT' AS g1_opp_bot
-FROM seq_all WHERE raw_idx = 1;
+       raw_idx > 1 AS g1_after_dropped_games
+FROM seq WHERE idx = 1;
 
 CREATE OR REPLACE TEMP TABLE start_band AS
 WITH grid AS (
@@ -233,7 +239,7 @@ SELECT '{M}' AS cohort_month, c.player,
        c.first_ts, c.first_perf, coalesce(nb.n, 0) AS n_nonperf_before_first_perf,
        c.seen_lookback, c.is_bot, c.n_perf_M,
        f.g1_ts, f.g1_elo, f.g1_diff, f.g1_opp_elo, f.g1_colour, f.g1_score, f.g1_event_kind,
-       f.g1_tc_base, f.g1_tc_inc, f.g1_opp_bot,
+       f.g1_tc_base, f.g1_tc_inc, f.g1_after_dropped_games,
        sb.start_lo, sb.start_hi,
        CASE WHEN f.g1_elo IS DISTINCT FROM {start_r} THEN 'not_{start_r}'
             WHEN f.g1_diff IS NULL THEN 'no_diff'
@@ -261,7 +267,8 @@ s AS (
   SELECT q.*, (score = 0.0)::INT AS loss,
          1.0 / (1.0 + pow(10.0, -(elo - opp_elo) / 400.0)) AS e_elo,
          idx - row_number() OVER (PARTITION BY player, (score = 0.0) ORDER BY idx) AS run_grp
-  FROM seq q WHERE idx <= {k_max}
+  FROM (SELECT q.*, gs.source FROM seq q LEFT JOIN game_sources gs ON gs.game_id = q.game_id) q
+  WHERE idx <= {k_max}
 ),
 w AS (SELECT s.*, ks.K FROM s JOIN ks ON s.idx <= ks.K),
 streak AS (
@@ -286,10 +293,16 @@ agg AS (
          arg_min(opp_elo - elo, idx) FILTER (WHERE event_kind = 'game') AS Z1_offset_first_lobby,
          min(idx) FILTER (WHERE event_kind = 'game') AS idx_first_lobby,
          avg((event_kind <> 'game')::INT) AS tournament_share,
+         avg((event_kind = 'tournament')::INT) AS arena_share,
+         avg((event_kind = 'swiss')::INT) AS swiss_share,
+         count(source) AS n_source_known_K,
+         avg((source <> 'pool')::INT) AS non_pool_share,
+         max(opp_elo - elo) FILTER (WHERE idx = 1 AND source = 'pool') AS Z1_offset_game1_pool,
+         avg(opp_elo - elo) FILTER (WHERE source = 'pool') AS Z_mean_offset_pool,
          max(rating_after) FILTER (WHERE idx = K) AS rating_after_K,
          count(*) FILTER (WHERE diff_missing) AS n_diff_missing_K,
          count(plies) AS n_plies_known_K,
-         count(*) FILTER (WHERE loss = 1 AND (plies <= {sb_plies}
+         count(*) FILTER (WHERE loss = 1 {sb_loss} AND (plies <= {sb_plies}
                                               OR termination = 'Abandoned')) AS n_short_losses_K,
          max(ts) FILTER (WHERE idx = K) AS ts_game_K
   FROM w GROUP BY player, K
@@ -304,9 +317,12 @@ SELECT '{M}' AS cohort_month, agg.player, agg.K,
        agg.mean_opp_elo_K - acc.S{n_prim} AS A_opp_minus_settled,
        coalesce(streak.longest_loss_streak, 0) AS A_longest_loss_streak,
        agg.score_K, agg.mean_opp_elo_K, agg.Z_mean_offset, agg.Z1_offset_game1,
-       agg.Z1_offset_first_lobby, agg.idx_first_lobby, agg.tournament_share, tc.tc AS modal_tc,
+       agg.Z1_offset_first_lobby, agg.idx_first_lobby, agg.tournament_share, agg.arena_share, agg.swiss_share,
+       agg.n_source_known_K, agg.non_pool_share, agg.Z1_offset_game1_pool, agg.Z_mean_offset_pool,
+       tc.tc AS modal_tc,
        agg.rating_after_K, sk.S_K_plus_{sk}, agg.n_diff_missing_K, agg.n_plies_known_K, agg.n_short_losses_K,
        (agg.score_K >= {rc_s} OR agg.rating_after_K >= {rc_r}) AS rc_flag,
+       (agg.score_K >= {rc_s} OR agg.rating_after_K >= {rca_r}) AS rc_flag_alt,
        (agg.score_K >= {rcs_s} OR agg.rating_after_K >= {rcs_r}) AS rc_flag_strict,
        (agg.n_short_losses_K >= {sb_min}) AS sandbag_flag,
        agg.ts_game_K
@@ -323,15 +339,15 @@ SELECT '{M}' AS cohort_month, player, idx, raw_idx, game_id, ts, colour, opp, el
 FROM seq WHERE idx <= {keep}
   AND player IN (SELECT player FROM first_game WHERE g1_elo = {start_r});  -- rapid perf untouched at game 1
 
--- diagnostics over all candidates' raw sequences (before drops)
+-- rating-chain diagnostics over candidates' counted games (plan §3.2)
 INSERT INTO diag_chain
-SELECT '{M}' AS cohort_month, least(raw_idx, 51) AS raw_idx_capped,
+SELECT '{M}' AS cohort_month, least(idx, 51) AS idx_capped,
        count(*) AS games,
        count(*) FILTER (WHERE chain_gap IS NOT NULL) AS checkable,
        count(*) FILTER (WHERE chain_gap <> 0) AS chain_breaks,
        count(*) FILTER (WHERE ts_tie) AS ts_ties,
        count(*) FILTER (WHERE diff_missing) AS diff_missing
-FROM seq_all GROUP BY ALL;
+FROM seq GROUP BY ALL;
 
 -- record the month in the flow table
 INSERT INTO flow_raw SELECT '{M}', (SELECT count(*) FROM mstats), (SELECT count(*) FROM cand);
@@ -343,7 +359,7 @@ CREATE OR REPLACE TABLE accounts (
   cohort_month VARCHAR, player VARCHAR, first_ts TIMESTAMP, first_perf VARCHAR,
   n_nonperf_before_first_perf BIGINT, seen_lookback BOOLEAN, is_bot BOOLEAN, n_perf_M BIGINT,
   g1_ts TIMESTAMP, g1_elo INTEGER, g1_diff INTEGER, g1_opp_elo INTEGER, g1_colour VARCHAR,
-  g1_score DOUBLE, g1_event_kind VARCHAR, g1_tc_base INTEGER, g1_tc_inc INTEGER, g1_opp_bot BOOLEAN,
+  g1_score DOUBLE, g1_event_kind VARCHAR, g1_tc_base INTEGER, g1_tc_inc INTEGER, g1_after_dropped_games BOOLEAN,
   start_lo DOUBLE, start_hi DOUBLE, start_status VARCHAR,
   g1_hour_utc BIGINT, g1_isodow BIGINT,
   activity_all BIGINT, activity_perf BIGINT, activity_window_complete BOOLEAN,
@@ -355,9 +371,11 @@ CREATE OR REPLACE TABLE exposure (
   A_points_dropped DOUBLE, A_expected_minus_actual DOUBLE, A_losses BIGINT,
   A_opp_minus_settled DOUBLE, A_longest_loss_streak BIGINT,
   score_K DOUBLE, mean_opp_elo_K DOUBLE, Z_mean_offset DOUBLE, Z1_offset_game1 INTEGER,
-  Z1_offset_first_lobby INTEGER, idx_first_lobby BIGINT, tournament_share DOUBLE, modal_tc VARCHAR,
+  Z1_offset_first_lobby INTEGER, idx_first_lobby BIGINT, tournament_share DOUBLE,
+  arena_share DOUBLE, swiss_share DOUBLE, n_source_known_K BIGINT, non_pool_share DOUBLE,
+  Z1_offset_game1_pool INTEGER, Z_mean_offset_pool DOUBLE, modal_tc VARCHAR,
   rating_after_K INTEGER, S_K_plus_{SK} INTEGER, n_diff_missing_K BIGINT, n_plies_known_K BIGINT,
-  n_short_losses_K BIGINT, rc_flag BOOLEAN, rc_flag_strict BOOLEAN, sandbag_flag BOOLEAN,
+  n_short_losses_K BIGINT, rc_flag BOOLEAN, rc_flag_alt BOOLEAN, rc_flag_strict BOOLEAN, sandbag_flag BOOLEAN,
   ts_game_K TIMESTAMP
 );
 CREATE OR REPLACE TABLE games_seq (
@@ -367,7 +385,7 @@ CREATE OR REPLACE TABLE games_seq (
   tc_inc INTEGER, plies INTEGER, chain_gap INTEGER, ts_tie BOOLEAN
 );
 CREATE OR REPLACE TABLE diag_chain (
-  cohort_month VARCHAR, raw_idx_capped BIGINT, games BIGINT, checkable BIGINT, chain_breaks BIGINT,
+  cohort_month VARCHAR, idx_capped BIGINT, games BIGINT, checkable BIGINT, chain_breaks BIGINT,
   ts_ties BIGINT, diff_missing BIGINT
 );
 CREATE OR REPLACE TABLE flow_raw (cohort_month VARCHAR, n_perf_players_M BIGINT, n_first_perf_in_M BIGINT);
@@ -392,6 +410,7 @@ SELECT a.cohort_month, a.player,
        a.start_status IN ('ok', 'no_diff', 'fail') AS e3a_start_at_{start_r},
        ({start_ok}) AS e3b_start_check,
        ({not_bot}) AS e4_not_bot,
+       a.player NOT IN (SELECT player FROM excluded_players) AS e4b_not_excluded,
        x.player IS NOT NULL AS e5a_reached_K{K},
        a.reached_N{N} AS e5b_reached_N{N},
        coalesce(NOT x.rc_flag, false) AS e6_not_reverse_causation,
@@ -408,14 +427,14 @@ steps AS (
     count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf) AS s2b,
     count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3a_start_at_{start_r}) AS s3a,
     count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check) AS s3b,
-    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot) AS s4,
-    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot
+    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot AND e4b_not_excluded) AS s4,
+    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot AND e4b_not_excluded
                      AND e5a_reached_K{K}) AS s5a,
-    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot
+    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot AND e4b_not_excluded
                      AND e5b_reached_N{N}) AS s5b,
-    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot
+    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot AND e4b_not_excluded
                      AND e5b_reached_N{N} AND e6_not_reverse_causation) AS s6,
-    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot
+    count(*) FILTER (WHERE e2_new_account AND e2b_first_game_is_perf AND e3b_start_check AND e4_not_bot AND e4b_not_excluded
                      AND e5b_reached_N{N} AND e6_not_reverse_causation AND e7_sandbag_flag) AS s7
   FROM f GROUP BY cohort_month
 )
@@ -426,7 +445,7 @@ SELECT cohort_month, step, label, n FROM (
   UNION ALL SELECT cohort_month, 4, 'step 2: first observed completed game is {perf}', s2b FROM steps
   UNION ALL SELECT cohort_month, 5, 'step 3a: first {perf} game pre-game rating = {start_r}', s3a FROM steps
   UNION ALL SELECT cohort_month, 6, 'step 3b: first-game RatingDiff consistent with RD 500{kept_note}', s3b FROM steps
-  UNION ALL SELECT cohort_month, 7, 'step 4: not a BOT account', s4 FROM steps
+  UNION ALL SELECT cohort_month, 7, 'step 4: not a BOT account (and not in the excluded-names list)', s4 FROM steps
   UNION ALL SELECT cohort_month, 8, 'step 5a: >= K={K} {perf} games by deadline (exposure defined)', s5a FROM steps
   UNION ALL SELECT cohort_month, 9, 'step 5b: >= N={N} {perf} games by deadline', s5b FROM steps
   UNION ALL SELECT cohort_month, 10, 'step 6: not reverse-causation flagged (primary cohort)', s6 FROM steps
@@ -440,13 +459,13 @@ SELECT a.*, x.* EXCLUDE (cohort_month, player)
 FROM accounts a
 JOIN accounts_flags f USING (cohort_month, player)
 JOIN exposure x ON x.player = a.player AND x.cohort_month = a.cohort_month AND x.K = {K}
-WHERE f.e2_new_account AND f.e2b_first_game_is_perf AND f.e3b_start_check AND f.e4_not_bot
+WHERE f.e2_new_account AND f.e2b_first_game_is_perf AND f.e3b_start_check AND f.e4_not_bot AND f.e4b_not_excluded
   AND f.e5b_reached_N{N} AND f.e6_not_reverse_causation;
 
 -- accounts passing steps 2-4 (the base for survival and decay diagnostics)
 CREATE OR REPLACE TEMP VIEW base AS
 SELECT a.* FROM accounts a JOIN accounts_flags f USING (cohort_month, player)
-WHERE f.e2_new_account AND f.e2b_first_game_is_perf AND f.e3b_start_check AND f.e4_not_bot;
+WHERE f.e2_new_account AND f.e2b_first_game_is_perf AND f.e3b_start_check AND f.e4_not_bot AND f.e4b_not_excluded;
 
 -- |RatingDiff| decay by game index (choice of K, plan §4)
 CREATE OR REPLACE TABLE diag_diff_decay AS
@@ -474,6 +493,8 @@ GROUP BY ALL ORDER BY ALL;
 CREATE OR REPLACE TABLE diag_balance AS
 SELECT b.cohort_month, (b.g1_hour_utc // 4) * 4 AS hour_block_utc, b.g1_isodow >= 6 AS weekend,
        count(*) AS accounts, avg(x.Z1_offset_game1) AS mean_Z1, stddev_samp(x.Z1_offset_game1) AS sd_Z1,
+       count(x.Z1_offset_game1_pool) AS n_pool_game1, avg(x.Z1_offset_game1_pool) AS mean_Z1_pool,
+       stddev_samp(x.Z1_offset_game1_pool) AS sd_Z1_pool,
        avg(x.Z_mean_offset) AS mean_Z
 FROM base b JOIN exposure x USING (cohort_month, player)
 WHERE x.K = {K}
@@ -534,6 +555,27 @@ def build(cfg: dict, config_path: str | None = None, out_dir: Path | None = None
     s_cols = ", ".join(f"S{n} INTEGER, reached_N{n} BOOLEAN" for n in e["N"])
     con.execute(SQL_CREATE.replace("{S_COLS}", s_cols).replace("{SK}", str(int(e["settled_offset"]))))
     con.execute(sql_sides(files))
+    # optional inputs: names to exclude (plan §3.3), API game sources (plan §5, §7)
+    extra = {}
+    xf = d.get("exclude_players_file") or ""
+    if xf and Path(xf).exists():
+        names = sorted({ln.strip().lower() for ln in Path(xf).read_text().splitlines() if ln.strip()})
+        extra["exclude_players_file"] = {"path": xf, "sha256": common.sha256_file(Path(xf)), "names": len(names)}
+    else:
+        names = []
+        extra["exclude_players_file"] = {"path": xf or None, "found": False}
+    con.execute("CREATE OR REPLACE TABLE excluded_players (player VARCHAR)")
+    if names:
+        con.executemany("INSERT INTO excluded_players VALUES (?)", [(n,) for n in names])
+    gsf = d.get("game_sources") or ""
+    if gsf and Path(gsf).exists():
+        con.execute(f"CREATE OR REPLACE TABLE game_sources AS SELECT DISTINCT game_id, source "
+                    f"FROM read_parquet('{gsf}')")
+        extra["game_sources"] = {"path": gsf, "sha256": common.sha256_file(Path(gsf)),
+                                 "rows": con.execute("SELECT count(*) FROM game_sources").fetchone()[0]}
+    else:
+        con.execute("CREATE OR REPLACE TABLE game_sources (game_id VARCHAR, source VARCHAR)")
+        extra["game_sources"] = {"path": gsf or None, "found": False}
     timings = {}
     for M in cfg["cohort"]["months"]:
         t = time.time()
@@ -556,6 +598,7 @@ def build(cfg: dict, config_path: str | None = None, out_dir: Path | None = None
         "inputs": inputs,
         "missing_months": missing,
         "incomplete_inputs": incomplete,
+        "optional_inputs": extra,
         "outputs": {"duckdb": str(db_path), "tables": counts, "report": str(out / "report.md")},
         "outcome_data_read": False,
         "run": {"finished_utc": common.now_utc(), "elapsed_s": round(time.time() - t0, 1),

@@ -10,6 +10,7 @@ sequences and masked in every output until the plan is tagged `prereg-v1.0`.
 ```
 stage 1  python -m fairplay extract   one dump month  -> data/games/month=YYYY-MM/games.parquet (+ manifest.json)
 stage 2-3 python -m fairplay cohort   config (TOML)   -> data/study1/<run>/study1.duckdb, *.parquet, report.md, manifest.json
+sources  python -m fairplay sources  cohort run      -> data/study1/game_sources/game_sources.parquet (then re-run cohort)
 ```
 
 Facts this code relies on are cited by their ids in
@@ -30,7 +31,7 @@ sudo apt install zstd mawk              # mawk is Debian's default awk; listed t
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r pipeline/requirements.txt
 pip install -e pipeline
-python -m pytest -q pipeline/tests      # expect: 14 passed (13 without gawk: the awk test runs once per awk found)
+python -m pytest -q pipeline/tests      # expect: 17 passed (16 without gawk: the awk test runs once per awk found)
 ```
 
 ### 1. Smoke test on real slices (about 1 minute, about 270 MB downloaded)
@@ -52,7 +53,7 @@ Paste the last two outputs into the thread. Things to look at: `start_status`
 counts (a large `fail` share means the Glicko-2 start band needs calibrating),
 the chain-break rate, and the |RatingDiff| decay table.
 
-### 2. Full months for the primary cohort (2025-03, lookback 2024-12..2025-02, follow-up 2025-04..05)
+### 2. Full months for the primary cohort (2025-03 to 2025-05 pooled; dumps 2024-12 to 2025-07, plan §3.3)
 
 Download once (resumable), then extract 3 months at a time. `extract` checks
 the SHA-256 of every byte it reads against the published list and refuses to
@@ -60,7 +61,7 @@ write the Parquet on a mismatch.
 
 ```bash
 mkdir -p data/dumps
-months="2024-12 2025-01 2025-02 2025-03 2025-04 2025-05"
+months="2024-12 2025-01 2025-02 2025-03 2025-04 2025-05 2025-06 2025-07"
 for m in $months; do
   curl -fL -C - -o "data/dumps/lichess_db_standard_rated_${m}.pgn.zst" \
     "https://database.lichess.org/standard/lichess_db_standard_rated_${m}.pgn.zst"
@@ -72,11 +73,27 @@ printf '%s\n' $months | xargs -P 3 -I{} \
     --file data/dumps/lichess_db_standard_rated_{}.pgn.zst \
     --sha256sums data/dumps/sha256sums.txt
 
-python -m fairplay cohort --config pipeline/config/study1.toml
-less data/study1/cohort_2025-03/report.md
+python -m fairplay cohort --config pipeline/config/study1.toml     # pass 1
+python -m fairplay sources --config pipeline/config/study1.toml    # API game sources, ~3,000 requests, overnight
+python -m fairplay cohort --config pipeline/config/study1.toml     # pass 2: fills the pool-only columns
+less data/study1/cohort_2025-03_05/report.md
 ```
 
-No room for ~180 GB of dumps? Drop `--file`/`--sha256sums` and `extract`
+2025-06 and 2025-07 are read only as follow-up months (games 1..N of the
+May cohort). 2025-06 is never a cohort month (plan §3.3). Put the 2025-06
+plan-check sample (`data/apisample_users.csv`, from `tools/plan_checks/`)
+where the config expects it so those names are dropped if they appear; the
+manifest records whether the file was found.
+
+`sources` asks `POST /api/games/export/_ids` for the `source` of the first 15
+counted games of every account passing steps 2-4. It never calls
+`/api/games/user` (which would reveal closures, plan §12). It sends one request
+at a time, waits a minute after any HTTP 429, caches every response under
+`cache/game_sources/`, and resumes where it stopped if interrupted. Try it
+first with `--limit-batches 3`. `export LICHESS_TOKEN=...` (no scopes needed)
+is optional.
+
+No room for ~250 GB of dumps? Drop `--file`/`--sha256sums` and `extract`
 streams straight from database.lichess.org (hash still checked, but a dropped
 connection means starting that month again):
 `printf '%s\n' $months | xargs -P 3 -I{} python -m fairplay extract --month {}`.
@@ -85,7 +102,7 @@ Then commit the manifests (they are the only files under `data/` that git tracks
 
 ```bash
 git add data/games/*/manifest.json data/study1/*/manifest.json
-git commit -m "Record stage 1-3 manifests for cohort 2025-03"
+git commit -m "Record stage 1-3 manifests for cohort 2025-03 to 2025-05"
 git push
 ```
 
@@ -93,7 +110,7 @@ git push
 
 ```r
 library(DBI); library(duckdb); library(dplyr)
-run <- "data/study1/cohort_2025-03"
+run <- "data/study1/cohort_2025-03_05"
 con <- dbConnect(duckdb(), file.path(run, "study1.duckdb"), read_only = TRUE)
 tbl(con, "flow") |> collect()
 pc  <- tbl(con, "primary_cohort") |> collect()       # one row per account, exposures at K = 10
@@ -170,6 +187,16 @@ Config: [`config/study1.toml`](config/study1.toml) (primary) and
 [`config/smoke.toml`](config/smoke.toml). K, N, months, lookback, follow-up,
 screens and thresholds are all there.
 
+### Which games count (plan §3.2, D10)
+
+A game is counted as game j = 1, 2, … only if it is a rated rapid game with a
+decisive or drawn result, **at least 2 plies were played** (Swiss no-show
+forfeits are not played games), it **did not end "Rules infraction"** (the
+detected player loses such a game, so counting it would leak the outcome into
+the exposure), and the opponent is not a BOT. Games without a RatingDiff are
+**kept and flagged** (`diff` NULL, `n_diff_missing*`). Game 1 is the first
+counted game: the start check (steps 5-6) is run on it.
+
 ### Cohort rules (plan §3.4), in order
 
 | Flow step | Rule | Implementation |
@@ -178,18 +205,18 @@ screens and thresholds are all there.
 | 2 | First rapid game falls in M | no rapid row of any result in the lookback months |
 | 3 | **New account**: no rated game in *any* perf in the lookback | any row, any result, any perf, in M−3..M−1 |
 | 4 | First observed completed game is rapid | otherwise `n_nonperf_before_first_perf` > 0 (kept for R7) |
-| 5 | First rapid game's pre-game rating is 1500 | `start_status` ≠ `not_1500` |
+| 5 | First counted rapid game's pre-game rating is 1500 | `start_status` ≠ `not_1500` |
 | 6 | RatingDiff of that game fits a fresh 1500 / RD 500 rating | Glicko-2 band below; missing diff kept as `no_diff` (configurable) |
-| 7 | Not a BOT account | `BlackTitle`/`WhiteTitle` = BOT on any of its games in M |
-| 8, 9 | ≥ K, ≥ N rapid games by the deadline (end of M+2) | after removing BOT-opponent games |
-| 10 | Not reverse-causation flagged | score in first K ≥ 0.9 or rating after game K ≥ 1900 |
-| 11 | Sandbagging screen (flag only) | ≥ 3 losses in first K ending within 10 plies or `Abandoned` |
+| 7 | Not a BOT account; not in the plan-check sample | `BlackTitle`/`WhiteTitle` = BOT on any of its games in M; `exclude_players_file` |
+| 8, 9 | ≥ K, ≥ N counted rapid games by the deadline (end of M+2) | |
+| 10 | Not reverse-causation flagged | score in first K ≥ 0.9 or rating after game K ≥ **2100** (D3); `rc_flag_alt` = 1900 and `rc_flag_strict` = 0.8/1800 for R3 |
+| 11 | Sandbagging screen (flag only) | ≥ 3 rating-losing losses (RatingDiff < 0, or missing) in the first K ending within 10 plies or `Abandoned` |
 
 **Ordering.** Each account's games are ordered by `(ts, game_id)` (D11: the
 file itself is out of order, 342 inversions in 20 MB of 2026-10). The report
-counts same-second ties within an account's sequence and **rating-chain
-breaks** (pre-game rating ≠ previous game's rating + RatingDiff), which flag
-ordering errors, rating refunds, or games missing from the dumps.
+counts same-second ties within an account's counted games and **rating-chain
+breaks** (pre-game rating ≠ previous counted game's rating + RatingDiff), which
+flag ordering errors, overlapping games, rating refunds, or dropped games.
 
 **Missing RatingDiff (D18).** Such games still count as played. The rating
 after a game is `elo + diff`, else the next game's pre-game rating, else the
@@ -215,9 +242,11 @@ full months.
 | `A_losses` | number of losses |
 | `A_opp_minus_settled` | mean opponent rating − S at N_primary |
 | `A_longest_loss_streak` | longest run of losses within games 1..K |
-| `Z_mean_offset`, `Z1_offset_game1`, `Z1_offset_first_lobby` | pairing offsets for §7 (opponent − own pre-game rating) |
-| `score_K`, `rating_after_K`, `S_K_plus_5`, `tournament_share`, `modal_tc` | screens and covariates |
-| `rc_flag`, `rc_flag_strict`, `sandbag_flag` | steps 6-7 and R3 |
+| `Z_mean_offset`, `Z1_offset_game1`, `Z1_offset_first_lobby` | pairing offsets (opponent − own pre-game rating), all games |
+| `Z1_offset_game1_pool`, `Z_mean_offset_pool` | **§7 primary and sensitivity instruments**: game 1 only if its API source is `pool`; mean over pool games (NULL until `sources` has run) |
+| `arena_share`, `swiss_share`, `non_pool_share`, `n_source_known_K` | covariates (plan §5, D9): arena and swiss from `Event`, non-pool from API `source` |
+| `score_K`, `rating_after_K`, `S_K_plus_5`, `modal_tc` | screens and covariates (`tournament_share` = arena + swiss, kept for reference) |
+| `rc_flag`, `rc_flag_alt`, `rc_flag_strict`, `sandbag_flag` | steps 6-7 and R3 |
 
 Account-level covariates (`accounts`): `S15`, `S20`, `S30`, `S50` (rating after
 game N) with `reached_N*`, `activity_all` / `activity_perf` (completed games in
@@ -233,40 +262,26 @@ Parquet copy too), `diag_chain`, `diag_diff_decay`, `diag_survival`,
 the config, input-month hashes and completeness, versions, git commit and
 timings, and `outcome_data_read: false`.
 
-## Choices that need David's sign-off before the freeze
+## Design notes (all fixed by plan v1.0, `prereg-v1.0`)
 
-1. **Rules-infraction games are dropped from exposure windows**
-   (`drop_rules_infraction_games = true`). In such a game the detected player
-   loses (D19), so counting it would add a loss to exactly the accounts that are
-   later flagged: outcome leaking into exposure. Proposed as a plan amendment.
-2. **"New" means unseen for 3 months.** A player dormant for longer who never
-   played rapid passes as new. `lookback_months` can be raised as a sensitivity
-   run (more months to extract).
-3. **Deleted accounts.** Players named `?` are dropped. If deleted accounts are
-   anonymised in the dumps (D14, unverified), they leave the cohort, which is
-   selection on something close to the outcome. The live smoke test found no
-   `?` players in 835,703 games of 2025, so the rule removes nothing there. How
-   deleted accounts appear (D14) is still unknown.
-4. **Start-check calibration** (above) and keeping first games with no
-   RatingDiff (`keep_missing_diff_first_game = true`, since D18 says boosting
-   detection removes diffs on exactly the accounts the sandbagging screen
-   targets).
-5. **Activity window** starts at the account's first completed game in any perf
-   (for the primary cohort, that is rapid game 1).
-6. **No-show forfeits are not played games** (`min_plies_played = 2`, new after
-   the live smoke test). Most first games without a RatingDiff were Swiss
-   no-shows: "Time forfeit" with 0-1 plies and no rating change. Counted, they
-   would be game 1 (skipping the start check) and a loss in A for a game the
-   player never played. Lichess also skips the rating update below 2 plies
-   outside tournaments (D18).
-7. **Overlapping games bend the rating chain.** Games are ordered by start
-   time, but ratings update when a game ends. A player who starts a Swiss round
-   while a casual game is still running gets a pre-game rating that misses the
-   first game's result. The smoke test found chain breaks in 2.6% of candidate
-   games, against 24% for casual → Swiss and 1% for casual → casual. Per-game
-   diffs are right. `S_N` (= rating before game N + its diff) can be off by
-   one game's change for such accounts. Not corrected; `chain_gap` is kept per
-   game in `games_seq` if a sensitivity check is wanted.
+The game-counting rules, the 2100 screen, the sandbagging rule, the arena and
+swiss shares and the pool-only instrument above are pre-registered (plan §3.2,
+§3.4, §5, §7, §14). Remaining caveats, documented rather than corrected:
+
+1. **"New" means unseen for 3 months** in any perf. A longer-dormant player
+   who never played rapid passes as new. R7 reruns with `lookback_months = 6`.
+2. **Deleted accounts.** Players named `?` are dropped (D11). The live smoke
+   test found none in 835,703 games of 2025. How deleted accounts appear is
+   still unverified.
+3. **Start band** approximates lila's Glicko-2 (not a port). In the live smoke
+   test the fails were real non-new accounts and only 2 of 65 sat near an edge.
+4. **Activity window** starts at the account's first completed game in any
+   perf (for the primary cohort, rapid game 1).
+5. **Overlapping games bend the rating chain.** Games are ordered by start
+   time, but ratings update when a game ends, so a Swiss round started while a
+   casual game was running misses that game's result in its pre-game rating
+   (smoke test: chain breaks in 2.6% of candidate games). Per-game diffs are
+   right; `S_N` can be off by one game's change. `chain_gap` is kept per game.
 
 ## Layout
 
@@ -275,6 +290,7 @@ pipeline/
   fairplay/extract.py       stage 1 (CLI: python -m fairplay extract)
   fairplay/pgn_headers.awk  header parser (POSIX awk)
   fairplay/cohort.py        stages 2-3 SQL (CLI: python -m fairplay cohort)
+  fairplay/sources.py       API game sources (CLI: python -m fairplay sources)
   fairplay/report.py        Markdown count tables
   fairplay/glicko2.py       Glicko-2 one-game update (start band test, synthetic data)
   fairplay/common.py        months, versions, manifests

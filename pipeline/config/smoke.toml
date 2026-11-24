@@ -10,6 +10,8 @@ duckdb_memory_limit = "4GB"
 duckdb_threads = 4
 temp_dir = "data/tmp/duckdb"
 allow_missing_months = true
+exclude_players_file = ""
+game_sources = ""
 
 [cohort]
 months = ["2025-03"]
@@ -38,9 +40,11 @@ min_plies_played = 2
 
 [screens]
 rc_score_min = 0.9
-rc_rating_after_K_min = 1900
+rc_rating_after_K_min = 2100
+rc_alt_rating_after_K_min = 1900
 rc_strict_score_min = 0.8
 rc_strict_rating_after_K_min = 1800
+sandbag_rating_losing_only = true
 sandbag_max_plies = 10
 sandbag_min_losses = 3
 

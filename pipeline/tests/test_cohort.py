@@ -19,8 +19,19 @@ def world(tmp_path_factory):
     by_month, truth = simulate(cohort_month="2025-03", lookback=1, followup=2, n_established=300, n_new=300)
     for m, p in write_months(by_month, tmp / "dumps").items():
         run_extract(m, tmp / "games", file=p, skip_published_hash=True)
+    # API game sources: synthetic stand-in (tournament games -> arena, every 7th lobby game -> lobby)
+    import duckdb as _d
+    srcs = tmp / "game_sources.parquet"
+    _d.sql(f"""COPY (SELECT game_id, CASE WHEN event_kind = 'tournament' THEN 'arena'
+                                          WHEN event_kind = 'swiss' THEN 'swiss'
+                                          WHEN hash(game_id) % 7 = 0 THEN 'lobby' ELSE 'pool' END AS source
+                     FROM read_parquet('{tmp}/games/month=*/games.parquet', hive_partitioning = true))
+               TO '{srcs}' (FORMAT parquet)""")
+    excl = tmp / "exclude.csv"
+    excl.write_text("New_0x\nnobody_here\n")
     cfg = cohort.load_config(CONFIG, {"data.games_root": str(tmp / "games"), "cohort.lookback_months": 1,
-                                      "data.temp_dir": str(tmp / "duck")})
+                                      "cohort.months": ["2025-03"], "data.temp_dir": str(tmp / "duck"),
+                                      "data.exclude_players_file": str(excl), "data.game_sources": str(srcs)})
     man = cohort.build(cfg, out_dir=tmp / "out")
     con = duckdb.connect(man["outputs"]["duckdb"], read_only=True)
     con.execute("CREATE TEMP TABLE truth AS SELECT * FROM (VALUES "
@@ -47,11 +58,15 @@ def test_new_account_rules(world):
 
 def test_screens(world):
     con = world["con"]
-    eng = q(con, "SELECT bool_and(rc_flag) FROM exposure JOIN truth USING (player) WHERE kind='engine' AND K=10")[0][0]
+    # synthetic engines climb only to ~1950-2250 within 10 games, so test the 1900 variant on them
+    eng = q(con, "SELECT bool_and(rc_flag_alt) FROM exposure JOIN truth USING (player) WHERE kind='engine' AND K=10")[0][0]
     assert eng is True
+    # primary rule exactly as pre-registered: score >= 0.9 or rating after game K >= 2100
+    assert q(con, """SELECT count(*) FROM exposure
+                     WHERE rc_flag IS DISTINCT FROM (score_K >= 0.9 OR rating_after_K >= 2100)""")[0][0] == 0
     sb = q(con, "SELECT bool_and(sandbag_flag) FROM exposure JOIN truth USING (player) WHERE kind='sandbagger' AND K=5")[0][0]
     assert sb is True
-    assert q(con, "SELECT count(*) FROM primary_cohort JOIN truth USING (player) WHERE kind='engine'")[0][0] == 0
+    assert q(con, "SELECT count(*) FROM primary_cohort WHERE rc_flag")[0][0] == 0
 
 
 def test_bot_games_dropped_and_order(world):
@@ -148,3 +163,28 @@ def test_noshow_forfeits_not_counted(world):
     st = dict(q(con, "SELECT start_status, count(*) FROM accounts WHERE player IN ("
                 + ",".join(f"'{p}'" for p in noshow_ids) + ") GROUP BY 1"))
     assert st.get("ok", 0) >= 0.9 * sum(st.values()), st
+
+
+def test_exclusion_list_and_sources(world):
+    con = world["con"]
+    assert q(con, "SELECT e4b_not_excluded FROM accounts_flags WHERE player = 'new_0x'")[0][0] is False
+    assert q(con, "SELECT count(*) FROM primary_cohort WHERE player = 'new_0x'")[0][0] == 0
+    # pool-only offsets: defined only when game 1 is a pool game; shares add up
+    bad = q(con, """SELECT count(*) FROM exposure x JOIN games_seq g
+                    ON g.player = x.player AND g.idx = 1
+                    WHERE x.Z1_offset_game1_pool IS NOT NULL AND g.event_kind <> 'game'""")[0][0]
+    assert bad == 0
+    r = q(con, "SELECT min(n_source_known_K = K), max(abs(arena_share + swiss_share + "
+               "(tournament_share - arena_share - swiss_share) - tournament_share)) FROM exposure")[0]
+    assert r[0] is True and r[1] < 1e-9
+    assert q(con, "SELECT count(*) FROM exposure WHERE non_pool_share < arena_share + swiss_share - 1e-9")[0][0] == 0
+    m = world["manifest"]["optional_inputs"]
+    assert m["exclude_players_file"]["names"] == 2 and m["game_sources"]["rows"] > 0
+
+
+def test_screen_variants(world):
+    con = world["con"]
+    # 1900 sensitivity screen flags a superset of the 2100 primary screen
+    assert q(con, "SELECT count(*) FROM exposure WHERE rc_flag AND NOT rc_flag_alt")[0][0] == 0
+    # sandbagging counts only rating-losing (or diff-missing) quick losses
+    assert q(con, "SELECT count(*) FROM exposure WHERE n_short_losses_K > A_losses")[0][0] == 0

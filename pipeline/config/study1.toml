@@ -1,18 +1,24 @@
 # Study 1 cohort + exposure configuration (stages 2-3).
-# Defaults follow docs/analysis_plan.md v0.2 (§3-§5, §9) with the recommended
-# answers to its open decisions. Paths are relative to the repo root.
+# Follows the frozen plan docs/analysis_plan.md v1.0 (prereg-v1.0): §3-§5, §7, §9, §14. Paths are relative to the repo root.
 # Nothing here pulls or reads outcome data.
 
 [data]
 games_root = "data/games"                  # stage-1 output: <games_root>/month=YYYY-MM/games.parquet
-out_dir = "data/study1/cohort_2025-03"     # this run's tables, report and manifest
+out_dir = "data/study1/cohort_2025-03_05"  # this run's tables, report and manifest
 duckdb_memory_limit = "10GB"               # leave room for the OS; DuckDB spills to temp_dir
 duckdb_threads = 4
 temp_dir = "data/tmp/duckdb"
 allow_missing_months = false               # true only for smoke tests on slices
+# Names sampled by the 2025-06 plan checks (docs/plan_checks.md) are dropped if
+# they appear (plan §3.3). The file is on David's machine; missing file = no-op,
+# recorded in the manifest.
+exclude_players_file = "data/apisample_users.csv"
+# API game sources (POST /api/games/export/_ids), written by `fairplay sources`.
+# Missing file = source-based columns are NULL; re-run cohort after the pull.
+game_sources = "data/study1/game_sources/game_sources.parquet"
 
 [cohort]
-months = ["2025-03"]          # cohort month(s) M (plan D1). Pooling more months: list them.
+months = ["2025-03", "2025-04", "2025-05"]   # pooled, fixed in advance (plan §3.3, D1). Never 2025-06.
 lookback_months = 3           # M-3..M-1: any rated game there => not a new account
 followup_months = 2           # M+1..M+2: games here count toward K and N
 perf = "Rapid"                # Event perf word
@@ -36,24 +42,23 @@ N_primary = 20
 settled_offset = 5            # sensitivity S at game K+5 (plan R5)
 activity_days = 30            # activity window [t0, t0 + 30 d), all perfs
 max_games_kept = 60           # games per account written to games_seq
-# Games that ended "Rules infraction" are dumps' own detection events (data_facts D19).
-# Counting them as losses would leak outcome into exposure; default drops them from
-# the game sequence. PROPOSED plan amendment: David to confirm before the freeze.
+# Which games count (plan §3.2, D10): >= 2 plies played (Swiss no-shows out),
+# "Rules infraction" games out of exposure windows (the detected player loses,
+# D19), games vs BOTs out; games without RatingDiff kept and flagged.
 drop_rules_infraction_games = true
-# Rapid games with fewer plies than this are not counted as played: no-show
-# forfeits (mostly Swiss rounds, 0-1 plies, no RatingDiff; live smoke test
-# 2026-11-24). Lichess itself skips the rating update below 2 plies outside
-# tournaments (data_facts D18). PROPOSED: David to confirm. 0 disables.
 min_plies_played = 2
 
 [screens]
 # Reverse-causation exclusion (plan §3.4 step 6, R3)
 rc_score_min = 0.9
-rc_rating_after_K_min = 1900
+rc_rating_after_K_min = 2100     # primary (D3); about 2-3% excluded
+rc_alt_rating_after_K_min = 1900  # R3 sensitivity (rc_flag_alt)
 rc_strict_score_min = 0.8
 rc_strict_rating_after_K_min = 1800
-# Sandbagging screen (plan §3.4 step 7, D5): losses in the first K that ended
-# within this many plies or by "Abandoned"
+# Sandbagging screen (plan §3.4 step 7, D5): rating-losing losses (RatingDiff < 0,
+# or missing, since boost detection removes the diff) in the first K counted games
+# that ended within this many plies or by "Abandoned"
+sandbag_rating_losing_only = true
 sandbag_max_plies = 10
 sandbag_min_losses = 3
 
@@ -62,3 +67,15 @@ sandbag_min_losses = 3
 # true: "Rules infraction" is recoded to "masked" in every written table and
 # never counted in reports.
 mask_rules_infraction = true
+
+[sources]
+# `python -m fairplay sources`: game metadata for the first K counted games of
+# accounts passing steps 2-4 (plan §3.1, §5, §7). Outcome-blind endpoint only;
+# /api/games/user is never called on cohort accounts (plan §12).
+endpoint = "https://lichess.org/api/games/export/_ids"
+K = 15                 # games per account (covers the K grid)
+batch_size = 300       # endpoint maximum
+pause_s = 1.0          # between requests; one request at a time
+retry_429_s = 61       # wait a full minute after HTTP 429 (data_facts A8)
+cache_dir = "cache/game_sources"
+out_file = "data/study1/game_sources/game_sources.parquet"
