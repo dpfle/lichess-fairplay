@@ -86,6 +86,7 @@ Look up any symbol here first. The definitions aim to make the equations readabl
 | $Y^{RI}_i$ | 1 if the account lost a game that ended "Rules infraction" after game $K$ (descriptive only) | §6.2 |
 | $Z_i$, $Z^{(1)}_i$ | Pairing offset (opponent rating minus own rating): averaged over the first $K$ pool games, and in game 1 only. This is the natural-experiment variable | §4, §7 |
 | $J_i$, $\Pi_i$ | Engine substudy: change in top-1 engine match rate from the early window (E) to the later window (L); and an indicator that the later-window match rate exceeds the 99th percentile of rating-matched opponents | §11 |
+| $Q_t$, $\delta_t$, $\delta^{W}_t$ | Engine substudy (amendment 2026-11-24), per move $t$: rank of the played move among the 5 engine lines (1 to 5, or out), and its eval distance from the best move in centipawns and in expected-score units | §11 |
 
 **Detection model**
 
@@ -383,6 +384,8 @@ where $r$ is the multiplicative change in the probability that a cheater is caug
 
 **Games and metrics.** For each sampled account, take games $1..K$ (window E, early) and games $K+1..N$ (window L, later) from the dump movetext. Per move, compute engine rank and centipawn loss for the account *and* its opponents, using an adapted `engine_ranks.py`. Settings: Stockfish 19, fixed depth (D6), `Threads=1`, hash cleared per position, first 10 plies skipped, evaluations clipped at ±300 cp (the script's existing constants). Per account and window, compute top-1 match rate, ACPL, and Lichess-style accuracy.
 
+*Engine settings amended 2026-11-24 (§15.2), before any outcome or engine data:* the settings in the paragraph above are replaced by a fixed budget of 1,000,000 nodes per position, MultiPV 5, `Threads=1`, Hash 64 MB, hash cleared per position. Per move, record the played move's rank among the 5 lines (1 to 5, or outside the top 5) and its eval distance from the best move, $\delta$ in centipawns and $\delta^{W}$ in expected-score units, with mate scores kept explicitly. Full specification: `docs/engine_settings.md`.
+
 **Proxy.** Define:
 - $J_i$ = change in top-1 match rate from window E to window L;
 - $\Pi_i = 1$ if the window-L top-1 match rate is above the 99th percentile of opponents in the same games within ±100 rating points.
@@ -395,6 +398,8 @@ The opponents are the reference group, as in the single-account study.
 3. **Estimate of $r$:** among $\Pi=1$ accounts, the flag rate in high-adversity against low-adversity tertiles. This feeds §10.
 
 **Budget.** About 300 accounts × 20 games × 2 sides × about 24.5 analysed plies (mean game length 58.7 plies, less the 10 skipped) is about 290k positions **[V: live check]**. That is of the order of 100 CPU-hours at depth 18 with MultiPV 3 **[rough; benchmark 1,000 positions on David's machine first]**. The script still has to be tested against real Stockfish (so far it has only been run against a fake engine), and it needs a per-account summarise mode.
+
+*Amended 2026-11-24 (§15.2):* the runtime is checked at 1,000,000 nodes on David's machine with `tools/engine_calibrate.py` before the run (`docs/engine_settings.md` §5). The script now runs against real Stockfish (smoke test in that document).
 
 ## 12. Procedure and reproducibility
 
@@ -436,7 +441,7 @@ The opponents are the reference group, as in the single-account study.
 | D3 | Reverse-causation exclusion in the primary analysis or only as sensitivity | In the primary analysis, with score $\ge 0.9$ or rating after $K \ge 2100$ (about 2–3% excluded). It selects on early-game variables, not on the outcome, and removes a known bias toward the null; results are shown both ways |
 | D4 | One-sided $\alpha$ | 0.025, so the confirmatory decision matches a two-sided 95% CI excluding 1 |
 | D5 | Count plies from movetext (no move parsing) for the sandbagging screen | Yes: about 10.5k games/s, about 3 h per month on one core. Count only rating-losing games |
-| D6 | Engine substudy size and depth | About 300 accounts, depth 18, MultiPV 3, after a benchmark |
+| D6 | Engine substudy size and depth | About 300 accounts, depth 18, MultiPV 3, after a benchmark. *Amended 2026-11-24 (§15.2): 1,000,000 nodes per position instead of a fixed depth, and MultiPV 5* |
 | D7 | Second outcome pull at $T+3$ months | Yes. It is cheap and shows detection lag; it can be the panel tracker's $T+3$ wave |
 | D10 | Which games count | At least 2 plies played (Swiss no-shows excluded); "Rules infraction" games dropped from exposure windows; games without a RatingDiff kept and flagged (§3.2) |
 | D11 | Deleted accounts | Players named `?` are dropped. None appeared in 835,703 games from 2025 in the pipeline smoke test, so the rule removes nothing in practice. How deleted accounts appear is still [PV] |
@@ -469,6 +474,7 @@ The opponents are the reference group, as in the single-account study.
 | 2026-11-24 | §0, 9 (R8), 12 | **Amendment: fixed the pull date** $T$ = 2026-12-01, so R8's second pull falls on 2027-03-01. If the pull slips, $T$ is the actual date, recorded in the pull manifest. The plan had said only "one date $T$". Rationale: a round date about 18 months after the last cohort month (§3.3). David was indifferent to the exact date. | Make "later" precise before any pull | No (no cohort outcome data accessed; no pull made) |
 | 2026-11-24 | §4, §0 | **Amendment: added a secondary exposure; primary $A$ unchanged.** $A^{(r)}$ = rating lost over the first $K$ games, with (a) its marginal association and (b) its effect given $A$, plus the precision of (b). Requested by David: a big red rating loss is salient on its own. | Salience of the displayed rating loss | No (no cohort outcome data accessed) |
 | 2026-11-24 | new §8.6, §0 | **Amendment: added pre-specified secondary analyses; primary analysis unchanged.** Heterogeneity by four moderators (rating band, time control, likely untrusted status, return gap) in a hierarchical logit with partial pooling, the number of estimable cells from the precision analysis, and a fixed rule for when a heterogeneous effect may lead the write-up. Requested by David. | Let a nuanced effect be reported as pre-specified if the pooled effect is null or marginal | No (no cohort outcome data accessed) |
+| 2026-11-24 | §0, §11, §12 (item 5), §14 D6 | **Design change to the engine-proxy substudy's engine settings, made before any outcome or engine data.** Replaces "fixed depth (D6)" in §11 and "depth 18, MultiPV 3" in D6. Stockfish searches each position with a fixed budget of 1,000,000 nodes (the budget Lichess's own server analysis spends per move on a requested game analysis), MultiPV 5, `Threads=1`, Hash 64 MB, and the hash cleared before every position. Per move it records the played move's rank among the 5 lines (1 to 5, or outside the top 5), the eval of every line with mate scores kept explicitly, and the played move's eval distance from the best move, in centipawns and in expected-score units (Lichess conventions: evals clipped at ±1000 cp, mate counted as ±1000 cp). A move outside the top 5 is searched on its own, and its distance is floored at line 5's. Per account and window, the summaries are top-1 and top-5 rates, ACPL and Lichess-style accuracy. Unchanged: about 300 accounts, the sampling design, windows E and L, the 10 skipped plies, the ±300 cp rule for informative positions, and the proxies $J$ and $\Pi$. The §11 runtime estimate is replaced by a timing check on David's machine at 1,000,000 nodes; if the projected run time is impractical, David decides between accepting it and 500,000 nodes, logged as a further amendment. The §12 build record is now written to a manifest automatically (engine id, binary SHA-256, `bench` node count). Full specification, verified sources and a smoke test: `docs/engine_settings.md`. Requested by David. | **Nodes rather than depth:** a node budget tracks search effort the way a time budget does, without making results depend on the machine. **MultiPV 5:** the most lines the Lichess analysis board can show (verified in lila source) and, per a Chess.com article, the most Chess.com's board shows. So the top 5 is what a casual cheater can see without a bespoke tool. **Eval distance as well as rank:** rank alone cannot tell a position where line 2 is already a blunder from one where many moves are about equal. The expected-score scale handles won and lost positions, where centipawn gaps saturate. | No (no cohort outcome data accessed, and no cohort game analysed by an engine) |
 
 ## 16. Caveats for the write-up
 

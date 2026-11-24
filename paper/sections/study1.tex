@@ -84,6 +84,16 @@ grid of $r$, the tipping points $r^{\ast} = e^{\hat\theta}$ and $r^{\ast}_{\text
 an exact maximum-likelihood correction that allows $\Sp < 1$, and a probabilistic analysis with
 the pre-specified prior $\log r \sim \mathcal N(0, 0.1^2)$.
 
+An engine-proxy substudy on about 300 sampled accounts gives a cheating proxy that does not
+depend on Lichess's detection, and with it a direct estimate of $r$. Stockfish searches every
+move of the sampled accounts and of their opponents with a fixed budget of $B = 10^6$ nodes per
+position, which is what Lichess's own server analysis spends per move, and with five lines, the
+most the Lichess analysis board shows. A node budget tracks search effort like a time budget but
+gives the same result on any machine. For each move $t$ we record its rank among the five lines,
+$Q_t$, and its distance from the best move, $\delta_t$ in centipawns and $\delta^{W}_t$ in
+expected score, since rank alone cannot tell an only-move position from one where many moves
+are about equal (\repo{docs/engine_settings.md}).
+
 \subsection{Heterogeneity}
 \label{sec:s1-het}
 

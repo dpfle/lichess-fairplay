@@ -73,6 +73,11 @@ T^{\text{lapse}}_i & Time from game 1 to the first game followed by 30 days with
 r^{\ast},\ r^{\ast}_{\text{CI}} & Tipping points: the $r$ that brings the estimate, or its one-sided bound, to the null; $r^{\text{IQR}}$ is the same ratio between the upper and lower quartiles of $A$ & \cref{sec:s1-bias} \\
 c,\ k & Closure sensitivity: flag rate among closed accounts is $c$ times the open-account rate, with slope multiplier $k$ per point of $A$ & \cref{app:s1} \\
 \addlinespace
+\multicolumn{3}{l}{\emph{Engine-proxy substudy (subscript $t$: one move by one player)}} \\
+B & Node budget per position, $B=10^6$; five engine lines (MultiPV 5) & \cref{sec:s1-bias} \\
+Q_t & Rank of the played move among the five lines: $1,\dots,5$, or ``out'' & \cref{sec:s1-bias} \\
+\delta_t,\ \delta^{W}_t & Distance of the played move from the best move: in centipawns (evals clipped at $\pm1000$, mate $=\pm1000$), and in expected score $W(c)=1/(1+e^{-0.00368208\,c})$. The superscript $W$ is a scale, not a power & \cref{sec:s1-bias} \\
+\addlinespace
 \multicolumn{3}{l}{\emph{Estimands}} \\
 \theta & \textbf{Study~1 primary}: log odds ratio of $\Ystar=1$ per extra point of $A$, given $S$ and $X$. $\theta_{\text{obs}}\approx\theta_{\text{true}}+\log r$ & \cref{sec:s1-design} \\
 \beta & \textbf{Study~2 primary}: change in $P(Y^{30}=1)$, in pp, per 100 points of $\ZI$, given $W$ & \cref{sec:s2-design} \\
