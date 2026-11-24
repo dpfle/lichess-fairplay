@@ -6,7 +6,7 @@ and the rating system. This file records each fact with its status and source,
 so that the analysis plan and the pipeline cite something checkable instead of
 memory.
 
-Compiled 2026-11-24. No outcome data (ban flags of any real cohort) was looked at.
+Compiled 2026-11-24 and updated the same day with live checks. No outcome data (ban flags of any real cohort) was looked at.
 
 ## Status labels
 
@@ -17,12 +17,13 @@ Compiled 2026-11-24. No outcome data (ban flags of any real cohort) was looked a
 | **LIVE** | Confirmed by observing real data or real API responses. |
 | **UNVERIFIED** | Belief or inference that has not been checked. Do not rely on it until it has been. |
 
-**Live checks are still pending.** The cloud environment that compiled this
-file could not reach `lichess.org` or `database.lichess.org` (blocked by
-network policy). The only exception was a fetch tool that read three plain-text
-index files and the rendered API docs page. Everything marked SOURCE or DOC
-below can be confirmed in a couple of minutes with
-[`tools/verify_facts.py`](../tools/verify_facts.py) (see [Local checks](#local-checks-to-run)).
+**Live checks run 2026-11-24 03:54 UTC** by David on Debian (Python 3.11.2)
+with [`tools/verify_facts.py`](../tools/verify_facts.py). There were two checks:
+(a) the headers of the first 20 MB of the 2026-10 standard dump (60,978 games),
+and (b) `POST /api/users` on 3 ids, anonymous. The results are in
+[Live check results](#live-check-results-2026-11-24). A fact marked LIVE was
+seen in that sample. That shows it holds in 2026-10 data, not in every month.
+**Closed-account behaviour (A12) has not been observed live yet.**
 
 ## Pinned sources
 
@@ -53,7 +54,7 @@ Short permalink prefixes used below:
 | D4 | Published SHA-256 of `lichess_db_standard_rated_2026-10.pgn.zst` is `043906ebfade1bfeb7c00087590fac505370936c028525e4722e2dbd4986ae86`. | DOC (fetched 2026-11-24) | `sha256sums.txt` |
 | D5 | Game counts per file are in `https://database.lichess.org/standard/counts.txt`, also not sorted. The count is the number of `[Site ` lines. 2026-10 has **95,395,628** games, and 2026-06 to 2026-09 have 86.5M to 91.9M. | DOC (fetched 2026-11-24) + SOURCE | `counts.txt`; [`export-single-variant.sh` L18-L21](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/export-single-variant.sh#L18-L21) |
 | D6 | Compression: `pzstd -p10 -19`, a multi-frame zstd file. The page says uncompressed is about **7.1×** larger. A truncated download (the first N bytes) still decompresses up to the cut, so `curl -r 0-N | zstd -dc` works for sampling. | SOURCE + DOC | [`export-single-variant.sh` L26](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/export-single-variant.sh#L26); [`web/index.html.tpl`](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/web/index.html.tpl) |
-| D7 | Compressed size of recent months: probably about 30 GB (about 200 GB uncompressed). | **UNVERIFIED** | The standard size table was missing from the rendered page on 2026-11-24. `tools/verify_facts.py` doesn't fetch it; run `curl -sI <url> \| grep -i content-length`. |
+| D7 | Compressed size of 2026-10: **≈ 31 GB** by extrapolation (20 MB held 60,978 games, about 328 B per game, × 95.4M games), and about 220 GB uncompressed at 7.1×. The early part of the month may not be typical. | LIVE (extrapolated) / exact size **UNVERIFIED** | The live check; for the exact size run `curl -sI <url> \| grep -i content-length` |
 | D8 | Files are CC0. | DOC | database.lichess.org header |
 
 ### 1.2 Which games are in a dump
@@ -62,7 +63,7 @@ Short permalink prefixes used below:
 |---|---|---|---|
 | D9 | **Rated games only.** The export query is `ca ∈ [month start, next month start)` and `ra = true` (rated). Casual games are never in these files. | SOURCE | [`Games.scala` L57-L61](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/Games.scala#L57-L61) |
 | D10 | The month assignment uses **game creation time** (`createdAt`), not end time. `UTCDate`/`UTCTime` are also `createdAt`. | SOURCE | [`Games.scala`](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/Games.scala#L57-L61); [`PgnDump.scala` L70-L71](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/lila/game/PgnDump.scala#L70-L71) |
-| D11 | **Games are NOT guaranteed to be in chronological order within a file.** They are read sorted by `ca`, then processed in batches of 64 through `mapAsyncUnordered(12)`, so batches can be written out of order. The pipeline must sort on `(UTCDate, UTCTime, Site)`. | SOURCE (LIVE check: `chronological_order_inversions` in the dump report) | [`Games.scala` L144-L145](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/Games.scala#L144-L145) |
+| D11 | **Games are NOT guaranteed to be in chronological order within a file.** They are read sorted by `ca`, then processed in batches of 64 through `mapAsyncUnordered(12)`, so batches can be written out of order. The pipeline must sort on `(UTCDate, UTCTime, Site)`. | SOURCE + **LIVE**: 342 adjacent-pair time inversions among 60,978 games in the first 20 MB of 2026-10 | [`Games.scala` L144-L145](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/Games.scala#L144-L145) |
 | D12 | Aborted and unfinished rated games appear in the dumps (`Termination "Abandoned"` / `"Unterminated"`, `Result "*"`). Filter on `Result` ∈ {1-0, 0-1, 1/2-1/2}. | SOURCE | [`PgnDump.scala` L94-L105](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/lila/game/PgnDump.scala#L94-L105) |
 | D13 | Games of engine-marked (ToS-flagged) and closed accounts are **not** filtered out. Closed (disabled) accounts keep their games and usernames. Accounts deleted via `/account/delete` have their games "anonymized". | SOURCE | export query has no user filter; [`AccountTermination.scala` L8-L33](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/api/src/main/AccountTermination.scala#L8-L33) |
 | D14 | How a deleted account's name appears in the dumps: the exporter falls back to the raw user id if the user document can't be read. Whether that ever shows an anonymised name such as `"?"` or `ghost` is unknown. | **UNVERIFIED** | [`db.scala` L29-L46](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/db.scala#L29-L46) |
@@ -75,13 +76,13 @@ Tags are written in this order, from
 
 | Tag | Always? | Content | Status |
 |---|---|---|---|
-| `Event` | yes | `"{Rated\|Casual} {Perf} game"`, or `"{Rated} {Perf} tournament https://lichess.org/tournament/<id>"`, `"{Perf} swiss https://…"`, `"{Perf} simul https://…"`. `{Perf}` is the perf name, e.g. `Rapid`. **Swiss and simul events don't carry the Rated/Casual word.** | SOURCE |
+| `Event` | yes | `"{Rated\|Casual} {Perf} game"`, or `"{Rated} {Perf} tournament https://lichess.org/tournament/<id>"`, `"{Perf} swiss https://…"`, `"{Perf} simul https://…"`. `{Perf}` is the perf name, e.g. `Rapid`. **Swiss and simul events don't carry the Rated/Casual word.** | SOURCE + LIVE (`Blitz swiss <url>`, `Rapid swiss <url>`, `Classical swiss <url>` seen; no simul events in the sample) |
 | `Site` | yes | `https://lichess.org/<8-char game id>`: the unique game key | SOURCE |
-| `Date`, `Round` | since ~2021 | `Date` duplicates `UTCDate`, and `Round` is always `-`. Missing from some exports up to Dec 2020. | SOURCE + DOC (known issues) |
+| `Date`, `Round` | since ~2021 | `Date` duplicates `UTCDate`, and `Round` is always `-`. Missing from some exports up to Dec 2020. | SOURCE + DOC (known issues); LIVE: present in 60,978/60,978 games of 2026-10 |
 | `White`, `Black` | yes | display username (case as registered); `"lichess AI level N"` for AI; `"?"` if no user | SOURCE |
 | `Result` | yes | `1-0`, `0-1`, `1/2-1/2`, `*` | SOURCE |
 | `UTCDate`, `UTCTime` | yes | game **creation** time, `YYYY.MM.DD`, `HH:MM:SS` | SOURCE |
-| `WhiteElo`, `BlackElo` | yes | the player's Glicko-2 rating **before** the game, as an integer, or `"?"` if absent. **There is no provisional marker in the PGN**: no `?` suffix and no RD tag. | SOURCE |
+| `WhiteElo`, `BlackElo` | yes | the player's Glicko-2 rating **before** the game, as an integer, or `"?"` if absent. **There is no provisional marker in the PGN**: no `?` suffix and no RD tag. | SOURCE + **LIVE** (all 121,956 Elo values in the sample are plain integers) |
 | `WhiteRatingDiff`, `BlackRatingDiff` | only if a rating change was saved | signed integer, e.g. `+7` or `-212` | SOURCE |
 | `WhiteTitle`, `BlackTitle` | only if titled | e.g. `GM`, `BOT` (Bot API accounts) | SOURCE + DOC |
 | `ECO`, `Opening` | standard variant | | SOURCE |
@@ -97,10 +98,10 @@ headers only. (DOC)
 
 | # | Fact | Status | Source |
 |---|---|---|---|
-| D16 | **Rapid** is identified by the `Event` perf word, which lila derives from the clock: estimated duration = `limit + 40 × increment` seconds, and Rapid = 480 to 1499 s. So `10+0` and `15+10` are Rapid, while `5+3` (420 s) is Blitz and `30+0` (1800 s) is Classical. Cross-check: the `Event` perf should equal the speed computed from `TimeControl`. | SOURCE (LIVE check: `event_perf_vs_timecontrol_speed_mismatches`) | [`Speed.scala` L39-L40](https://github.com/lichess-org/scalachess/blob/176d2f70958dd1caa3d9f5bc3bade71b7ebfd311/core/src/main/scala/Speed.scala#L39-L40); [`Clock.scala` L174](https://github.com/lichess-org/scalachess/blob/176d2f70958dd1caa3d9f5bc3bade71b7ebfd311/core/src/main/scala/Clock.scala#L174) |
+| D16 | **Rapid** is identified by the `Event` perf word, which lila derives from the clock: estimated duration = `limit + 40 × increment` seconds, and Rapid = 480 to 1499 s. So `10+0` and `15+10` are Rapid, while `5+3` (420 s) is Blitz and `30+0` (1800 s) is Classical. Cross-check: the `Event` perf should equal the speed computed from `TimeControl`. | SOURCE + **LIVE** (0 mismatches in 60,978 games) | [`Speed.scala` L39-L40](https://github.com/lichess-org/scalachess/blob/176d2f70958dd1caa3d9f5bc3bade71b7ebfd311/core/src/main/scala/Speed.scala#L39-L40); [`Clock.scala` L174](https://github.com/lichess-org/scalachess/blob/176d2f70958dd1caa3d9f5bc3bade71b7ebfd311/core/src/main/scala/Clock.scala#L174) |
 | D17 | Quick-pairing pools exist for rapid at `10+0`, `10+5` and `15+10`. Rapid games at other clocks come from custom seeks, challenges or tournaments. **The PGN does not say whether a game was paired by the pool or by a seek**, but non-pool clocks are certainly not pool games. | SOURCE | [`PoolList.scala` L17-L27](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/pool/src/main/PoolList.scala#L17-L27) |
-| D18 | **A rated game can lack RatingDiff.** No rating update is saved when the game has fewer than 2 plies (unless it is a tournament game), is detected as bot farming, or is detected as **new-account boosting**. Boosting means the favoured player's account is under 7 days old, their perf is provisional, the game is very short, and the two players share an IP or fingerprint, or it is a friend challenge. | SOURCE (LIVE check: `rated_games_missing_a_ratingdiff`) | [`PerfsUpdater.scala` L20-L27](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/round/src/main/PerfsUpdater.scala#L20-L27); [`FarmBoostDetection.scala` L41-L78](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/round/src/main/FarmBoostDetection.scala#L41-L78) |
-| D19 | **`Termination "Rules infraction"`** is written for game status `Cheat`. In current lila the only sender of that status is `SelfReport`: client-side cheat detection, with patterns set privately by admins, that can end the game and can schedule an automatic engine mark 2 to 120 minutes later (shorter for higher ratings). This is a **game-level, timestamped detection event** in the public data. Its coverage and its history over time are unknown. | SOURCE; history **UNVERIFIED** | [`PgnDump.scala` L102](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/lila/game/PgnDump.scala#L102); [`SelfReport.scala` L40-L72](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/round/src/main/SelfReport.scala#L40-L72) |
+| D18 | **A rated game can lack RatingDiff.** No rating update is saved when the game has fewer than 2 plies (unless it is a tournament game), is detected as bot farming, or is detected as **new-account boosting**. Boosting means the favoured player's account is under 7 days old, their perf is provisional, the game is very short, and the two players share an IP or fingerprint, or it is a friend challenge. | SOURCE + **LIVE**: 206 of 60,978 games (0.34%) lack RatingDiff, 181 of them with an Event starting "Rated" (swiss events are not counted). There were 215 `Abandoned` and 12 `Unterminated` games, so most are probably aborts; the reasons can't be separated from headers. | [`PerfsUpdater.scala` L20-L27](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/round/src/main/PerfsUpdater.scala#L20-L27); [`FarmBoostDetection.scala` L41-L78](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/round/src/main/FarmBoostDetection.scala#L41-L78) |
+| D19 | **`Termination "Rules infraction"`** is written for game status `Cheat`. In current lila the only sender of that status is `SelfReport`: client-side cheat detection, with patterns set privately by admins, that can end the game and can schedule an automatic engine mark 2 to 120 minutes later (shorter for higher ratings). This is a **game-level, timestamped detection event** in the public data. Its coverage and its history over time are unknown. | SOURCE + LIVE (1 of 60,978 games in 2026-10 sample); history **UNVERIFIED** | [`PgnDump.scala` L102](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/src/main/scala/lila/game/PgnDump.scala#L102); [`SelfReport.scala` L40-L72](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/round/src/main/SelfReport.scala#L40-L72) |
 | D20 | Known data issues relevant to standard rapid: 12 March 2021 (some wrong results after a datacenter fire). June 2020 and everything before March 2016 (some players could play themselves in rated games). Up to Dec 2020 (missing Round/Date tags). The rest concern evals and variants. | DOC | [`index.html.tpl` "Known issues"](https://github.com/lichess-org/database/blob/400f124a43200857be9f78ca781ebbbba01b4ced/web/index.html.tpl#L399-L450) |
 
 ---
@@ -113,7 +114,7 @@ headers only. (DOC)
 |---|---|---|---|
 | A1 | `POST https://lichess.org/api/users`. The body is `text/plain` with comma-separated ids (newlines are stripped). Optional query parameters: `profile` (default true) and `rank` (default false). | DOC + SOURCE | [spec `api-users.yaml`](https://github.com/lichess-org/api/blob/cd0443c4a3d0237e3656e76c58f446cba1a06ee1/doc/specs/tags/users/api-users.yaml); [`Api.scala` L50-L71](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/app/controllers/Api.scala#L50-L71) |
 | A2 | **At most 300 ids** per request. Extra ids are silently dropped (`take(300)`), not rejected. | DOC + SOURCE | `Api.scala` L51 |
-| A3 | Results come back in input order. Ids that match no user document are simply absent from the array, which is presumably what happens to deleted or never-existing accounts. | DOC (order) / SOURCE (absence, via `inIds` match) / LIVE check pending | [`UserApi.listWithPerfs`](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/user/src/main/UserApi.scala#L127-L140) |
+| A3 | Results come back in input order. Ids that match no user document are simply absent from the array, which is presumably what happens to deleted or never-existing accounts. | DOC + SOURCE + **LIVE**: order preserved; a never-existing id (`zz-no-such-user-zz9`) was silently dropped with HTTP 200, not an error. Deleted accounts are still untested. | [`UserApi.listWithPerfs`](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/user/src/main/UserApi.scala#L127-L140) |
 | A4 | A token is **optional**. The endpoint is `AnonOrScopedBody` and needs no scope. A token only changes the rate-limit cost (A6). Requests must send a `User-Agent` identifying the app or a contact, or they "may be rejected or rate limited". | SOURCE + DOC | `Api.scala` L50; spec intro ("User-Agent header") |
 
 ### 2.2 Rate limits
@@ -124,15 +125,15 @@ headers only. (DOC)
 | A6 | Credit cost per request = `floor(n / d)`, minimum 1, where d = 3 (anonymous), 9 (token) or 30 (verified account). For 300 ids: 100, 33 or 10 credits. **Implied throughput:** anonymous ≈ 4,500 ids/10 min and 60,000 ids/day; with a token ≈ 13,600 ids/10 min and ≈ 181,000 ids/day. | SOURCE (arithmetic) | `Api.scala` L52-L58 |
 | A7 | The docs give smaller, mutually inconsistent figures. The GitHub spec says "10,000 users every 10 minutes, and 150,000 every day, when authenticated". The rendered lichess.org/api page (fetched 2026-11-24) says "8,000 users every 10 minutes, and 120,000 every day". **Plan to the lower documented figure** (120k/day with a token), which is below what the code allows. | DOC (both) | spec; lichess.org/api |
 | A8 | 429 guidance: "Only make one request at a time". After a 429, "wait a full minute before resuming" (the spec says one minute is usually enough, but some limits need longer). | DOC | spec intro "Rate limiting"; lichess.org/api |
-| A9 | Whether 429 responses carry `Retry-After` or rate-limit headers. | **UNVERIFIED** | `verify_facts.py api` records all response headers |
+| A9 | A successful (200) response carries **no** rate-limit headers (no `X-RateLimit-*`, no `Retry-After`), so the client can't see its remaining budget and has to pace itself. Whether a 429 carries `Retry-After` is unknown. | LIVE (200 case) / 429 **UNVERIFIED** | Live check response headers (Cloudflare-fronted) |
 
 ### 2.3 Fields and what they mean
 
 | # | Fact | Status | Source |
 |---|---|---|---|
-| A10 | **Open account:** `id`, `username`, `perfs`, `createdAt` (ms epoch), optional `title`, `flair`, **`tosViolation`** (present only when true), `patron`, `verified`, `profile`, `seenAt`, `playTime`. | SOURCE + DOC | [`JsonView.scala` L17-L60](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/user/src/main/JsonView.scala#L17-L60); [spec `User.yaml`](https://github.com/lichess-org/api/blob/cd0443c4a3d0237e3656e76c58f446cba1a06ee1/doc/specs/schemas/User.yaml) |
+| A10 | **Open account:** `id`, `username`, `perfs`, `createdAt` (ms epoch), optional `title`, `flair`, **`tosViolation`** (present only when true), `patron`, `verified`, `profile`, `seenAt`, `playTime`. Each `perfs.<perf>` object has the keys `games`, `rating`, `rd` and `prog`. `perfs.rapid.rd` is the RD now (probably including idle-time growth, which is unverified), so it's available for open accounts only. Using it would select on outcome, the same way `createdAt` would (N2). | SOURCE + DOC + **LIVE** (2 clean open accounts; their key sets match and `tosViolation` was absent) | [`JsonView.scala` L17-L60](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/user/src/main/JsonView.scala#L17-L60); [spec `User.yaml`](https://github.com/lichess-org/api/blob/cd0443c4a3d0237e3656e76c58f446cba1a06ee1/doc/specs/schemas/User.yaml) |
 | A11 | **`tosViolation` = the user's `lame` flag = engine mark OR boost mark.** It is not specific to cheating: boosting and sandbagging marks set it too, and the public API cannot tell the two apart. Alt, troll and other marks don't set it. It is hidden when you query your own account with your own token. | SOURCE | [`user.scala` L305](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/core/src/main/user.scala#L305); `JsonView.scala` L58 |
-| A12 | **Closed (disabled) account: the response is exactly `{id, username, disabled: true}`.** There is no `tosViolation`, `createdAt`, `perfs` or `seenAt`. **So a closed account's ToS status cannot be observed**, and a ToS-marked player who closes their account looks the same as anyone who closed theirs voluntarily. | SOURCE (LIVE check pending) | `JsonView.scala` L23, L68-L72 |
+| A12 | **Closed (disabled) account: the response is exactly `{id, username, disabled: true}`.** There is no `tosViolation`, `createdAt`, `perfs` or `seenAt`. **So a closed account's ToS status cannot be observed**, and a ToS-marked player who closes their account looks the same as anyone who closed theirs voluntarily. | SOURCE; **LIVE still pending** (no closed id tested) | `JsonView.scala` L23, L68-L72 |
 | A13 | Engine and boost marks **do not close the account**. A mod or a self-report sets the mark and the account stays open (and is then shown with `tosViolation`). Closure is a separate action by the user or a mod. The closure code checks marks internally (e.g. to delete newly created teams), but none of that is exposed by the API. | SOURCE | [`ModApi.scala` L48-L87](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/mod/src/main/ModApi.scala#L48-L87); [`AccountTermination.scala` L63-L96](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/api/src/main/AccountTermination.scala#L63-L96) |
 | A14 | **Marks are reversible** (`setEngine(v = false)`) and accounts can be reopened. A status pull is a snapshot, so record the pull timestamp for each id. | SOURCE | `ModApi.scala` L48 |
 | A15 | **There is no ban, mark or closure date** anywhere in the users API. | SOURCE + DOC | `JsonView.scala`; `User.yaml` |
@@ -154,7 +155,7 @@ can't be called "not caught".
 |---|---|---|---|
 | R1 | Every perf (rapid, blitz, bullet, …) of a new account starts at **Glicko-2 rating 1500, RD 500, volatility 0.09**. Ratings are **per perf**, so an established blitz player still starts rapid at 1500/500. | SOURCE | [`Glicko.scala` L49-L55](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/rating/src/main/Glicko.scala#L49-L55); [`UserPerfs.default`](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/rating/src/main/UserPerfs.scala#L91-L92) |
 | R2 | History of the defaults: `1500/350/0.06` until 2020-09-13. Then several changes landed within ten days (`1500/500/0.08` → `1500/600/0.1` → `1500/500/0.9` (a bug) → `1500/500/0.09` on 2020-09-23). **Unchanged since 2020-09-23.** These are commit dates; deploy dates may lag by days. | SOURCE (git history) | lila commits `892500fe4b`, `b301859f81`, `1aca90cc43`, `9e34bd9a29` |
-| R3 | **Provisional** means RD ≥ 110. Rankable needs RD ≤ 75 (standard). RD is clamped to [45, 500]. | SOURCE | [`model.scala` L16, L32](https://github.com/lichess-org/scalachess/blob/176d2f70958dd1caa3d9f5bc3bade71b7ebfd311/rating/src/main/scala/glicko/model.scala#L16-L32); `Glicko.scala` L46-L49 |
+| R3 | **Provisional** means RD ≥ 110. Rankable needs RD ≤ 75 (standard). RD is clamped to [45, 500]. | SOURCE + LIVE (`maia1` rapid RD = 45, the floor) | [`model.scala` L16, L32](https://github.com/lichess-org/scalachess/blob/176d2f70958dd1caa3d9f5bc3bade71b7ebfd311/rating/src/main/scala/glicko/model.scala#L16-L32); `Glicko.scala` L46-L49 |
 | R4 | Rating updates for standard games use a **colour advantage** of 11.78 rating points for White. This matters for computing "expected score". Rating-period length is 0.21436 periods per day, so RD regrows over idle time. | SOURCE | `model.scala` L55; [`PerfsUpdater.scala` L108-L111](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/modules/round/src/main/PerfsUpdater.scala#L108-L111); `Glicko.scala` |
 | R5 | RD is **not** in the PGN. It has to be reconstructed by replaying Glicko-2 from the account's first game in that perf, or approximated from the size of `RatingDiff`. | SOURCE | §1.3 |
 | R6 | There is **no self-selected starting level** for regular accounts at signup: no rating choice appears in the onboarding strings or the signup flow at the pinned commit. The exceptions are class students created by teachers (800 / RD 400) and BOT accounts (3000). | SOURCE (absence; not exhaustive) | [`translation/source/onboarding.xml`](https://github.com/lichess-org/lila/blob/eb024cbad43714392ecce64e8d716c63cd273d00/translation/source/onboarding.xml); `Glicko.scala` L61-L66 |
@@ -192,10 +193,30 @@ bias analysis.
 
 ---
 
+## Live check results (2026-11-24)
+
+| Check | Result | Facts |
+|---|---|---|
+| Source file | first 20,000,000 compressed bytes of `lichess_db_standard_rated_2026-10.pgn.zst` (published sha256 `043906eb…ae86`) | D1, D3, D4, D6 (truncated stream decompressed fine) |
+| Games parsed | 60,978 | D7 |
+| Events | Blitz 27,856 (25,173 game + 2,683 tourn.), Bullet 21,751, Rapid 10,176 (9,147 + 1,029), plus swiss 338, Classical 328, UltraBullet 455, Correspondence 74. **No Casual events.** | D9, D16 |
+| Tags | 15 tags in every game. `RatingDiff` in 60,772. Titles in 1,147 player-slots, of which BOT 553. | §1.3, D18 |
+| Termination | Normal 40,656; Time forfeit 20,082; Abandoned 215; Insufficient material 12; Unterminated 12; Rules infraction 1 | D12, D19 |
+| Elo | all numeric | §1.3 |
+| Event vs TimeControl speed | 0 mismatches | D16 |
+| Missing RatingDiff (Rated events) | 181 | D18 |
+| Time-order inversions | 342 | D11 |
+| Players first seen at Elo 1500 | 383 of 42,285 seen. RatingDiffs mostly ±165 to ±388, as expected for RD 500, but some are tiny (−1, −5, +4) or missing. "First seen in the sample" ≠ first game, because some established players simply sit at 1500. | R1, N1 |
+| `/api/users` (anon, 3 ids) | 200. Order preserved. Nonexistent id dropped. No rate-limit headers. Open-account keys as in A10. | A3, A9, A10 |
+
+Raw reports, on David's machine (git-ignored): `data/verify/dump_check_2026-10_20261124T035348Z.json`
+and `cache/api_verify/users_20261124T0354*.json`.
+
 ## Local checks to run
 
-The cloud session could not reach Lichess hosts, so please run these locally
-(Debian; needs Python ≥ 3.9 and `zstd`). Both only touch tiny samples.
+Needs Python ≥ 3.9 and `zstd` (Debian). Both checks touch only tiny samples.
+Re-run the dump check on each month the cohort uses, since older months were
+written by older exporter code.
 
 ```bash
 cd ~/path/to/lichess-fairplay
@@ -212,8 +233,7 @@ python3 -I tools/verify_facts.py api --ids thibault,maia1,zz-no-such-user-zz9
 ```
 
 The reports land in `data/verify/` and `cache/api_verify/` (both git-ignored).
-Paste them into the thread and I'll update the statuses here to LIVE. What to
-look for:
+What to look for:
 
 - `elo_non_numeric_values` empty, apart from AI games → D-table "no provisional marker".
 - `event_perf_vs_timecontrol_speed_mismatches` empty → D16.
@@ -225,9 +245,11 @@ look for:
 
 ## Still unverified (to-do)
 
-- D7: compressed size of recent standard dumps.
+- **A12: closed-account response.** Run `verify_facts.py api --ids <a closed id>`
+  with any account you know is closed. Any account you know is closed will do.
+- D7: exact compressed size (the ≈ 31 GB figure is an extrapolation).
 - D14, A17: how deleted accounts look in dumps and in the API.
-- A9: rate-limit response headers.
+- A9: whether a 429 carries `Retry-After`.
 - D19: since when `Rules infraction` has been emitted, and how often.
 - A16: whether the switch of a marked account's opponents to marked players can
   date a mark.
