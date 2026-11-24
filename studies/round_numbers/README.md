@@ -2,7 +2,9 @@
 
 **Stage: DESCRIBE.** A side study, separate from Study 1. It uses no ban, `tosViolation` or API data, only the public game dumps. No individual player is named anywhere: players are hashed in the prep step and the outputs are aggregates.
 
-**Headline.** Yes, clearly. After a rated lobby game that lifts a player's rating across a multiple of 100 (say 1696 to 1703), the chance that the player ends the session rises by **3.6 to 3.7 percentage points**, from a baseline of about 27%, so about **14% more stopping**. The same estimator at non-round thresholds gives estimates with an SD of 0.25 pp, so the round-number effect is about **14 placebo SDs** out. A loss that drops a player below a multiple of 100 does the opposite: they keep playing more (**−1.2 to −1.3 pp**, about 8 placebo SDs), which looks like chasing to get back over. The effect is still there at a 6-hour horizon (**+2.2 pp on a 12% base, about 18% relative**), so these are ended sessions, not short pauses. The held-out September slice and the larger October slice agree to within one standard error.
+**Headline.** Yes, clearly. After a rated lobby game that lifts a player's rating across a multiple of 100 (say 1696 to 1703), the chance that the player ends the session rises by **3.6 to 3.7 percentage points**, from a baseline of about 27%, so about **14% more stopping**. The same estimator at non-round thresholds gives estimates with an SD of 0.25 pp, so the round-number effect is about **14 placebo SDs** out. A loss that drops a player below a multiple of 100 does the opposite: they keep playing more (**−1.2 to −1.3 pp**, about 8 placebo SDs), which looks like chasing to get back over. The effect is still there at a 6-hour horizon (**+2.2 pp on a 12% base, about 18% relative**), so these are ended sessions, not short pauses. The held-out September slice and the larger October slice agree to within one standard error. The sign and significance hold for every definition of "session over" from a 5-minute break to 24 hours (§3.5).
+
+**Scope.** The outcome is *session stopping*: did the player stop playing for now, right after this game? It is not retention or churn. Even the 12-hour and 24-hour versions in §3.5 measure stopping for the day, not leaving Lichess.
 
 This is the chess version of Pope & Simonsohn's round-number goals (baseball batting averages, SAT retakes) and of Allen et al.'s marathon finishing times: a round number works as a reference point, people push to reach it and stop once they have.
 
@@ -27,7 +29,8 @@ This is the chess version of Pope & Simonsohn's round-number goals (baseball bat
 | $o$ | threshold offset; thresholds are $100k + o$. $o = 0$ is the round-number set | §2, §3.2 |
 | $\tau$ | the threshold nearest to $r$ for a given $o$ | §2 |
 | $U$ | crossing indicator. Up: $r < \tau \le r^{+}$. Down: $r^{+} < \tau \le r$ | §2 |
-| $S$ | stop indicator: 1 if the player's next game of any speed starts more than $\bar d + 20$ min after this game started, or never within the slice | §2 |
+| $S$ | stop indicator: 1 if the player's next game of any speed starts more than $\bar d + g$ after this game started, or never within the slice | §2 |
+| $g$ | break length in the stop rule; main spec $g = 20$ min, swept from 0 to 24 h in §3.5 | §2, §3.5 |
 | $\bar d$ | a generous game length, $2\thinspace(\text{base} + 40 \cdot \text{increment})$ seconds | §2 |
 | $h$ | local window: only rows with $\lvert r - \tau \rvert \le h = 25$ enter the comparison | §2 |
 | $c$ | stratum: (speed, $\Delta$, game score, $\tau$) | §2 |
@@ -75,7 +78,7 @@ over strata that have both crossers ($n_{1c}$, mean $\bar S_{1c}$) and non-cross
 
 **Bunching.** This is the Chetty et al. (2011) style counterfactual. Count session-final ratings by residue $\rho$, fit a cubic in $\rho$ excluding $\rho \in [-10, 14]$, and read the excess above the threshold, $B_{+}$ for $\rho \in [0, 14]$, and the missing mass below, $B_{-}$ for $\rho \in [-10, -1]$. Both are in units of one counterfactual bin. The 95% intervals come from 200 player-level Poisson bootstraps.
 
-**Pre-specification.** Every choice above (filters, $h$, stop rule, placebo set, bunching window) was fixed on the 120 MB dev slice and committed (`c0cbc47`) before the September and October runs. Later commits changed only figure styling and added the player-subsample option to `run_prep.py`.
+**Pre-specification, stated exactly.** The choices above (filters, $h$, the stop rule with $g = 20$ min and the 60-min alternative, the placebo set, the bunching window) were written into `analysis.R` before any outcome was computed on any data. The first outcome numbers came from the 120 MB dev slice at about 13:25 UTC on 2026-11-24. The spec was committed at 13:28 (`c0cbc47`), so the commit came *after* those dev numbers had been seen, and there is no timestamp that proves the choice was made blind. Between the dev run and the commit, the only changes were two added outputs: the 6-hour outcome and the arena check. None of the choices above changed. The September and October runs came after the commit. $g = 20$ min is a convention, an inactivity cutoff of the kind used for web-analytics sessions, and nothing in the data picked it. Since that choice can't be proven blind, §3.5 reports the estimate at every $g$ from 0 to 24 h. Later commits changed figure styling, added the player-subsample option to `run_prep.py`, and added the §3.5 sensitivity analysis.
 
 ## 3. Results
 
@@ -140,11 +143,45 @@ Figure 3. Sessions end about 7% more often in the first five points above a mult
 
 The effect grows steeply with rating: players rated 2000 and up react to hundreds three to four times as much as players under 1200. Bigger milestones (2000, 2500) matter more. In arenas, where play continues automatically, the effect nearly vanishes, but leaving after dropping below a hundred is still less likely (−1.6 / −1.7 pp). Full tables, including the down direction, are in `results/*/att_heterogeneity.csv`.
 
+### 3.5 Sensitivity to the stop definition
+
+**How "session over" is defined.** A game counts as the player's last when their next game starts more than $\bar d + g$ after this one started. $\bar d = 2\thinspace(\text{base} + 40 \cdot \text{increment})$ is a generous allowance for the game itself. $g$ is the break. Because $g$ is a free choice (§2), `gap_sensitivity.R` re-runs the exact estimator from `analysis.R` at $g \in \lbrace 0, 5, 10, 20, 30, 60, 120, 360, 720, 1440 \rbrace$ minutes, and reports every value.
+
+**Censoring.** A 24-hour break is only observable for games played at least 24 h (plus $\bar d$ and 10 min) before the slice's end. The curve below therefore uses one common sample for all $g$: the rows whose 24-hour window is fully observed. Differences along the curve then come only from the definition. That sample is smaller: about 66k up-crossings in September (the slice's first ~14 h) and 195k in October (the first ~38 h). `gap_sensitivity.csv` also has an "own" version, where each $g$ keeps every row whose own window is observed. It gives the same picture. Each $g$ also gets its own placebo SD, from 12 placebo offsets (26, 30, …, 74 without 50).
+
+Crossing up, common 24-h sample, pp (SE), relative to the crossers' base, and z against the placebo offsets:
+
+| $g$ | 2026-09: $\hat\theta_0$ | base | rel. | z | 2026-10: $\hat\theta_0$ | base | rel. | z |
+|---|---|---|---|---|---|---|---|---|
+| 0 | +2.65 (0.21) | 55.8% | +5% | 10.7 | +2.55 (0.12) | 55.2% | +5% | 12.1 |
+| 5 min | +3.98 (0.21) | 32.7% | +12% | 12.7 | +3.95 (0.12) | 32.6% | +12% | 13.4 |
+| 10 min | +3.87 (0.20) | 30.0% | +13% | 13.5 | +3.82 (0.12) | 30.0% | +13% | 14.8 |
+| **20 min (main)** | **+3.57 (0.19)** | 27.0% | +13% | 13.7 | **+3.54 (0.12)** | 27.1% | +13% | 14.9 |
+| 30 min | +3.41 (0.19) | 25.0% | +14% | 13.8 | +3.44 (0.11) | 25.1% | +14% | 14.8 |
+| 1 h | +3.14 (0.18) | 21.2% | +15% | 16.1 | +3.09 (0.11) | 21.5% | +14% | 16.8 |
+| 2 h | +2.66 (0.17) | 17.0% | +16% | 12.0 | +2.67 (0.10) | 17.6% | +15% | 16.0 |
+| 6 h | +1.82 (0.14) | 10.7% | +17% | 12.1 | +2.08 (0.09) | 12.0% | +17% | 16.6 |
+| 12 h | +1.26 (0.12) | 7.4% | +17% | 12.3 | +1.56 (0.07) | 8.6% | +18% | 15.9 |
+| 24 h | +0.64 (0.09) | 3.7% | +17% | 7.7 | +0.78 (0.05) | 4.3% | +18% | 12.3 |
+
+Crossing down, same sample: −1.25, −1.54, −1.36, **−1.18**, −1.04, −0.81, −0.61, −0.50, −0.25, −0.18 pp (Sep) and −1.05, −1.49, −1.47, **−1.31**, −1.23, −1.06, −0.92, −0.60, −0.40, −0.17 pp (Oct), in the same order of $g$. That is −2% relative at $g = 0$ and −3% to −4% for every $g \ge 5$ min. The z-scores run from −2.7 to −7.0 (Sep) and −3.4 to −9.3 (Oct).
+
+![Sensitivity to the stop definition](results/fig4_gap_sensitivity.png)
+
+Figure 4 shows how much the choice of $g$ can move the result:
+
+- **The sign never changes, and every estimate is clearly separated from the placebo offsets.** Crossing up: z from 7.7 to 16.8. Crossing down: |z| from 2.7 to 9.3.
+- **The absolute effect depends on $g$, because the base rate does.** Longer breaks are rarer (56% of games count as a "stop" at $g = 0$, 4% at 24 h), so the pp effect shrinks.
+- **On the relative scale, the main spec is one of the more conservative choices.** The relative effect is flat or rising: +12% at 5 min, +13% at 20 min, +17–18% at 6 to 24 h. Picking $g$ to maximise the headline would have meant reporting +4.0 pp at 5 min, or +18% at 24 h.
+- **$g = 0$ is the one clearly misspecified point.** With no break allowed, an ordinary pause between games (finding an opponent, a short rest) counts as stopping. Most "stops" are then misclassified, which dilutes the effect towards zero.
+
+A second family drops the game-length allowance and uses the raw gap between game starts, $G \in \lbrace 30, 60, 120, 360, 720, 1440 \rbrace$ min. It gives nearly the same numbers: up +3.44, +3.26, +2.73, +1.84, +1.26, +0.65 pp (Sep) and +3.49, +3.14, +2.72, +2.09, +1.55, +0.78 pp (Oct). So $\bar d$ is not doing the work either.
+
 ## 4. What a partial slice can and cannot show
 
 - **Can:** within-player, game-level stopping decisions. Each slice holds 1.5 to 2.5 days of complete play, so the 20-min and 60-min session outcomes are well observed. The 6-hour outcome loses the last 6 hours of each slice to censoring, and is handled per row.
 - **Cannot:** monthly or long-run behaviour, such as whether a player who stops at 1803 comes back the next week, or whether the effect changes their long-run activity or rating. Each slice also covers only the first days of a month, with the weekday and time-of-day mix that implies (both 1 Sep and 1 Oct 2026 are weekdays). Two different months agreeing to one SE makes a slice artefact unlikely, but the full-month runs in §6 are the real check.
-- **Stopping is inferred**, from the gap to the player's next game start. PGN headers carry a start time but no end time, so $\bar d$ is a generous allowance for game length. Misclassification is non-differential with respect to crossing. It could only matter through the game's length, which is held fixed within a stratum through speed (time control varies a little within a speed).
+- **Stopping is inferred**, from the gap to the player's next game start (sensitivity in §3.5). PGN headers carry a start time but no end time, so $\bar d$ is a generous allowance for game length. Misclassification is non-differential with respect to crossing. It could only matter through the game's length, which is held fixed within a stratum through speed (time control varies a little within a speed).
 - **Causal reading.** Under the smoothness assumption, $\hat\theta_0$ is the effect of seeing the rating land on the other side of a round number. Streaks, tilt and fatigue are smooth in $r$, and the placebo offsets bound how much they can produce (SD 0.25 pp). What the design cannot separate is *why* a round number matters: a goal reached, a natural stopping cue, or avoiding the risk of falling back below. The chasing result after down-crossings and the dip just below the threshold both point to goals, as with marathon runners.
 - **Provisional ratings** are not flagged in the dumps. The $\lvert\Delta\rvert \le 20$ cap and the 1400 to 1600 exclusion remove most of them, not all.
 
@@ -189,6 +226,7 @@ Worthwhile next runs:
 | `prep.sql` | DuckDB SQL: player-game rows, gap to next game, censoring margin |
 | `run_prep.py` | runs `prep.sql` on one extract slice, with optional player subsampling |
 | `analysis.R` | estimator, placebo offsets, heterogeneity, bunching, figures (base R + data.table) |
-| `results/2026-09/`, `results/2026-10/` | `results.json`, CSV tables, figures, manifests for each slice |
+| `gap_sensitivity.R`, `gap_plot.R` | §3.5: the same estimator over stop definitions from 0 to 24 h, and Figure 4 |
+| `results/2026-09/`, `results/2026-10/` | `results.json`, CSV tables (including `gap_sensitivity.csv`), figures, manifests for each slice |
 
 AI assistance: the code and this write-up were produced with Claude (Anthropic) under David's direction, as for the rest of the repository.
