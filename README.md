@@ -1,4 +1,37 @@
-# Lichess fair-play research
+# Everyone starts at 1500: fair play and new players on Lichess
+
+Every new Lichess account starts at a rating of 1500, whatever its real strength. Weak new
+players are therefore matched against much stronger opponents and can lose heavily in their first
+games. This project asks what that costs. The main question (Study 1) is not the obvious one:
+**does being crushed in a new account's first games make a player more likely to cheat later**,
+measured by Lichess fair-play (ToS) flags? The central difficulty is detection bias, since only
+caught cheaters are observed and how easily someone is caught may itself depend on their early
+games; the plan treats this with a pre-specified bias analysis and an engine-based substudy.
+Secondary questions are whether early crushing drives new players away (Study 2, retention) and
+how much a self-reported starting rating would help (a calibrated simulation).
+
+The data are the public [Lichess game database](https://database.lichess.org/) (monthly PGN
+dumps, CC0) and the public Lichess API. Results are only ever reported in aggregate: no
+individual player is named or singled out anywhere in this repository.
+
+## Status (work in progress)
+
+- **Pre-registered before any outcome was seen.** The Study 1 [analysis plan](docs/analysis_plan.md)
+  is frozen at v1.0 (git tag `prereg-v1.0`), and the Study 2
+  [retention plan](studies/retention/analysis_plan.md) at tag `retention-prereg-v1.0`. Later
+  changes are dated amendments inside each plan.
+- **Built and tested on small samples.** The data pipeline, the ban-status tracker and the R
+  estimation code exist and have tests; the estimation code has so far run only on simulated
+  data with a known truth ([sim check](R/study1/sim_check.md)).
+- **Not yet run at full scale.** The full dumps are processed locally, and the outcome pull
+  comes after that, so there are no confirmatory results yet. The [paper](paper/README.md) builds
+  now and shows placeholders where those results will go.
+- **Finished side results.** The self-reported-start simulation
+  ([`studies/self_report_start/`](studies/self_report_start/README.md)) and a round-number
+  study showing that players stop more often right after crossing a multiple of 100
+  ([`studies/round_numbers/`](studies/round_numbers/README.md)).
+
+## Repository map
 
 Stages: **WRANGLE** = data processing (outcome-free unless marked), **DESCRIBE** = descriptive summaries,
 **INFER** = models and estimation ([`R/study1/`](R/study1/README.md); built and checked on simulated data only, it runs after the outcome pull in the [plan](docs/analysis_plan.md)). Run order: [`pipeline/README.md`](pipeline/README.md).
@@ -22,3 +55,10 @@ Stages: **WRANGLE** = data processing (outcome-free unless marked), **DESCRIBE**
 | [`paper/`](paper/README.md) | REPORT | The write-up: one LaTeX paper for the thesis, with every result exported from the study outputs by `paper/R/export_results.R` (placeholders until the INFER runs exist) |
 
 **AI assistance.** David leads this research: setting the question and the overarching thesis, directing the study design and the code architecture, and reviewing the work closely, catching pitfalls and proposing fixes (for example, the selection-on-persistence caveat for the $N = 20$ rule, the engine specification, the definition of outcome timing, and the rule that every analysis is pre-registered before any outcome is seen). Claude (Anthropic), working as an agent in Claude Code under that direction, gave substantial help: it wrote the code, drafted the documents (including the analysis plans), proposed many specific design decisions for David to accept, revise or reject, and ran the small-sample tests. David signed off on every pre-registered decision, runs the full-scale processing locally, and is responsible for the content.
+
+## License
+
+Code is under the [MIT License](LICENSE). The documents and the paper text (`docs/`, `paper/`,
+and the Markdown write-ups under `studies/`) are under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Lichess data are CC0 and are not
+redistributed here.
