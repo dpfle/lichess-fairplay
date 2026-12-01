@@ -24,7 +24,7 @@ Inputs are the Study 1 outputs you are already producing; nothing in `pipeline/`
 
 ```bash
 cd ~/git/lichess-fairplay
-git switch master && git pull
+git switch main && git pull
 
 # 0. Freeze the plan (once). The tag covers the plan and this code.
 git tag -a retention-prereg-v1.0 <merge-commit> -m "Study 2 retention plan v1.0"
