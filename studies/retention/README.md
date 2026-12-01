@@ -48,8 +48,10 @@ Rscript studies/retention/R/03_infer.R
 
 **Dumps.** Through 2025-07 (your current run) is enough for the primary outcome (active on days
 30-60) for all three cohort months. Extracting **2025-08 and 2025-09** as well adds the 60- and 90-day
-outcomes and the Study 1 mirror (S8); `01_wrangle.R` picks up whatever contiguous months are under
-`data/games/` and sets the end of follow-up from the last one.
+outcomes and the Study 1 mirror (S8) for every account; `01_wrangle.R` picks up whatever contiguous months are under
+`data/games/` and sets the end of follow-up from the last one. As of 2026-12-01 they are not being
+extracted (plan §13.2): the 60- and 90-day outcomes run on the accounts fully covered by 2025-07, and
+if the two dumps are added later, those analyses are re-run as pre-specified whatever the 30-day result.
 
 **S2 (bans as a competing exit)** waits for Study 1's outcome pull. Put a CSV with columns
 `player,status` (`open_clean`, `open_tos`, `closed`, `not_returned`) at the path in

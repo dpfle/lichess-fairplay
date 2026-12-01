@@ -1,7 +1,7 @@
 \section{Deviations from the pre-registrations}
 \label{app:deviations}
 
-\paragraph{Study 1 (\code{prereg-v1.0}).} Thirteen amendments are logged in the plan's \S15.2. All
+\paragraph{Study 1 (\code{prereg-v1.0}).} Fourteen amendments are logged in the plan's \S15.2. All
 were made before any cohort outcome data had been accessed or any
 outcome pull made. Twelve are dated 2026-11-24. Seven are presentation only: a typographical erratum in the rendering of the
 mathematics, a notation table, a note on the star convention, a table of contents, a rewording
@@ -14,11 +14,22 @@ secondary exposure (\cref{sec:s1-exposure}), and add pre-specified secondary het
 analyses (\cref{sec:s1-het}), and replace the engine settings of the engine-proxy substudy
 before any cohort game was analysed by an engine: a fixed budget of $10^6$ nodes instead of
 fixed depth~18, five engine lines instead of three, and each move's distance from the best move,
-in centipawns and in expected score, recorded alongside its rank (\cref{sec:s1-bias}). The thirteenth, dated 2026-12-01, leaves $T$ to be
+in centipawns and in expected score, recorded alongside its rank (\cref{sec:s1-bias}). Two are dated 2026-12-01. The first leaves $T$ to be
 determined, because that date passed before the pipeline had run: $T$ is the date the outcome pull
-actually runs, recorded in the pull manifest (\cref{sec:data-outcome}).
+actually runs, recorded in the pull manifest (\cref{sec:data-outcome}). The second makes precise
+that the plan's ``exact'' misclassification correction is maximum likelihood with $\Se(A)$ and
+$\Sp$ built into the likelihood \eqref{eq:misclass}, not a closed-form back-correction; the
+$1/\Se$ case-weighting the frozen text also describes is a rare-outcome approximation and is
+reported only for comparison (\cref{sec:s1-bias}, \cref{tab:s1-exact}).
 
-\paragraph{Study 2 (\code{retention-prereg-v1.0}).} No amendments as of the tag.
+\paragraph{Study 2 (\code{retention-prereg-v1.0}).} Two amendments are logged in the plan's
+\S13.2, both made before any retention outcome was computed. The first (2026-11-24) rewords the
+AI-assistance disclosure. The second (2026-12-01) records that the dumps end at 2025-07, so the
+60- and 90-day outcomes, and the Study~1 mirror that uses the 60-day outcome, are reported only
+for accounts whose whole window ends before the end of follow-up (game~1 before 2025-05-03 and
+2025-04-03 respectively), and fixes in advance that if the 2025-08 and 2025-09 dumps are added
+later, those analyses are re-run as pre-specified on every account and reported whatever the
+30-day result.
 
 \paragraph{This paper.} The paper reports the pre-registered analyses only. It renames a few
 symbols for a single global notation table (the simulation's expected points dropped
