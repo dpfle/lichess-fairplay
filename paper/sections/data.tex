@@ -41,7 +41,7 @@ new accounts. Blitz-first accounts are the natural pre-registered replication.
 \label{sec:data-cohort}
 
 The cohort months are 2025-03, 2025-04 and 2025-05, pooled and fixed in advance. All three fall
-under a single pairing regime (after the January 2025 changes), and the last ends about 18~months
+under a single pairing regime (after the January 2025 changes), and the last ends at least 18~months
 before the outcome pull, which gives detection time to accrue. The pipeline reads the dumps from
 2024-12 to 2025-07: three lookback months to exclude accounts that were already active, and two
 follow-up months to complete each account's first $N$ games.
@@ -70,7 +70,7 @@ code and inputs in \code{studies/precision}) shows that adding months would not 
 Study~1 can conclude. First, every cohort month must come after the January 2025 pairing changes
 (a virtual 1450 for the first pool game from 2025-01-17, and lower pairing for ``untrusted'' new
 accounts from 2025-01-22), so that the exposure and the natural experiment come from one pairing
-rule; earlier months would mix regimes. Second, the window ends in 2025-05, which leaves about
+rule; earlier months would mix regimes. Second, the window ends in 2025-05, which leaves at least
 18~months for detection to accrue before $T$, and 2025-06 cannot be used because its closure
 status was seen in the plan checks. Third, precision. The plan checks project
 \res{prec.nmonth.lo} to \res{prec.nmonth.hi} eligible accounts a month; after the
@@ -119,7 +119,7 @@ log-odds scale at $p = 1\%$, from sampling alone and with the prior $\log r \sim
 \label{sec:data-outcome}
 
 For Study~1 the outcome comes from one bulk pull of \code{POST /api/users} for every cohort
-account on a single date, $T$ = 2026-12-01, fixed by amendment before any pull (a second pull at
+account on a single date $T$, the date the pull actually runs, recorded in the pull manifest (a second pull at
 $T$ + 3 months shows detection lag). Since the API gives no ban date, ``later caught cheating''
 means flagged by $T$. Every raw response is cached to disk before any analysis. An
 account falls into one of four observed levels: open and clean, open and flagged
