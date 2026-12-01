@@ -157,6 +157,8 @@ $T$ is right-censored at $\tau - 30$ d (a lapse can only be confirmed 30 days af
 
 **Recommended:** extract 2025-08 and 2025-09 as well (about 2 × 30 GB, the same `extract` command), which makes $Y^{60}$ and $Y^{90}$ available for every account. The primary analysis does not need them.
 
+*Amended 2026-12-01 (§13.2), before any retention outcome was computed:* the 2025-08 and 2025-09 dumps are **not** being extracted for now, so $\tau$ = 2025-08-01 and $Y^{30}$ stays the primary outcome. Under the rule above, $Y^{60}$ is reported only for accounts with game 1 before 2025-05-03 (the 2025-03 and 2025-04 cohorts and the first two days of 2025-05), and $Y^{90}$ only for game 1 before 2025-04-03 (the 2025-03 cohort and the first two days of 2025-04); S8 and S10 use these restricted sets, labelled as such. **Fixed now, to avoid forking paths:** if 2025-08 and 2025-09 are added later, for any reason, $Y^{60}$, $Y^{90}$, S8 and S10 are re-run exactly as pre-specified on every account, whatever the $Y^{30}$ result. The full-coverage estimates then become the reported ones, and the restricted estimates stay in the record as a deviation. Neither run changes the primary analysis or its test.
+
 ## 4. Outcomes
 
 All outcomes count **completed rated standard games in any speed** (result 1-0, 0-1 or ½-½; Study 1 D12), against anyone, including BOTs, in arenas and swiss. A player who moves from rapid to blitz has not quit.
@@ -321,6 +323,7 @@ Adopted by Claude under David's delegation on 2026-11-24; David may change any b
 | Date | Section | Change | Reason | Outcome data seen before the change? |
 |---|---|---|---|---|
 | 2026-11-24 | header | **Wording only; design unchanged.** Reworded the AI-assistance row to the repository-wide disclosure, which describes David's role more accurately. Requested by David. | Accuracy of the disclosure | No |
+| 2026-12-01 | §3.3 (S8, S10) | **Amendment: follow-up ends at 2025-08-01 for now; $Y^{30}$ primary as before.** The 2025-08 and 2025-09 dumps are not extracted, so $Y^{60}$ (game 1 before 2025-05-03), $Y^{90}$ (before 2025-04-03) and the S8 mirror are reported on the accounts whose whole window ends by $\tau$, as §3.3 and the code already do. If the two dumps are added later, for any reason, those analyses are re-run as pre-specified on every account and reported whatever the $Y^{30}$ result; the full-coverage estimates replace the restricted ones as the reported results, and the restricted ones are kept as a deviation. Requested by David. | The extra 60 GB is not needed for the primary analysis; fixing the rule now stops a later extraction from being a choice made after seeing $Y^{30}$ | No |
 
 ## 14. Caveats for the write-up
 
